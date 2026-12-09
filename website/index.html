@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Senoide SND-01 — Bancada didática de eletrônica analógica</title>
+  <meta name="description" content="Senoide SND-01: bancada didática modular de eletrônica analógica, com fontes protegidas, gerador DDS e medição pronta para osciloscópio. Hardware aberto.">
+  <link rel="icon" href="img/senoide-icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="index.html"><img src="img/senoide-icon.svg" alt="">SENOIDE</a>
+      <nav class="nav" aria-label="Principal">
+        <a href="index.html" aria-current="page">Visão geral</a>
+        <a href="experimentos.html">Experimentos</a>
+        <a href="manuais.html">Manuais</a>
+        <a href="https://github.com/nanovision80/senoide">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="wrap hero">
+      <div>
+        <span class="pill">SND-01 · EM DESENVOLVIMENTO · v0.1.0</span>
+        <h1>Monte, alimente, excite e <span>veja na tela</span>.</h1>
+        <p class="lead">A Senoide é uma bancada didática modular para aulas práticas de eletrônica analógica. Componentes encaixáveis, fontes protegidas de baixo ruído, gerador de funções integrado e pontos de medição prontos para o osciloscópio.</p>
+        <a class="btn primary" href="experimentos.html">Ver os 18 experimentos</a>
+        <a class="btn ghost" href="manuais.html">Manuais</a>
+      </div>
+      <div class="screen" aria-hidden="true">
+        <svg viewBox="0 0 400 200">
+          <g stroke="rgba(43,227,139,.18)" stroke-width="1">
+            <line x1="50" y1="0" x2="50" y2="200"/><line x1="100" y1="0" x2="100" y2="200"/><line x1="150" y1="0" x2="150" y2="200"/>
+            <line x1="250" y1="0" x2="250" y2="200"/><line x1="300" y1="0" x2="300" y2="200"/><line x1="350" y1="0" x2="350" y2="200"/>
+            <line x1="0" y1="50" x2="400" y2="50"/><line x1="0" y1="150" x2="400" y2="150"/>
+          </g>
+          <g stroke="rgba(43,227,139,.4)" stroke-width="1">
+            <line x1="200" y1="0" x2="200" y2="200"/><line x1="0" y1="100" x2="400" y2="100"/>
+          </g>
+          <path class="trace" d="M0,100.0 L4,90.3 L8,80.8 L12,71.9 L16,63.6 L20,56.2 L24,49.8 L28,44.8 L32,41.0 L36,38.8 L40,38.0 L44,38.8 L48,41.0 L52,44.8 L56,49.8 L60,56.2 L64,63.6 L68,71.9 L72,80.8 L76,90.3 L80,100.0 L84,109.7 L88,119.2 L92,128.1 L96,136.4 L100,143.8 L104,150.2 L108,155.2 L112,159.0 L116,161.2 L120,162.0 L124,161.2 L128,159.0 L132,155.2 L136,150.2 L140,143.8 L144,136.4 L148,128.1 L152,119.2 L156,109.7 L160,100.0 L164,90.3 L168,80.8 L172,71.9 L176,63.6 L180,56.2 L184,49.8 L188,44.8 L192,41.0 L196,38.8 L200,38.0 L204,38.8 L208,41.0 L212,44.8 L216,49.8 L220,56.2 L224,63.6 L228,71.9 L232,80.8 L236,90.3 L240,100.0 L244,109.7 L248,119.2 L252,128.1 L256,136.4 L260,143.8 L264,150.2 L268,155.2 L272,159.0 L276,161.2 L280,162.0 L284,161.2 L288,159.0 L292,155.2 L296,150.2 L300,143.8 L304,136.4 L308,128.1 L312,119.2 L316,109.7 L320,100.0 L324,90.3 L328,80.8 L332,71.9 L336,63.6 L340,56.2 L344,49.8 L348,44.8 L352,41.0 L356,38.8 L360,38.0 L364,38.8 L368,41.0 L372,44.8 L376,49.8 L380,56.2 L384,63.6 L388,71.9 L392,80.8 L396,90.3 L400,100.0" fill="none" stroke="#2BE38B" stroke-width="3" stroke-linecap="round" stroke-dasharray="320 80"/>
+          <text x="8" y="16" fill="#8FB3C2" font-family="monospace" font-size="11">CH1 2 V/div</text>
+          <text x="300" y="16" fill="#FFB020" font-family="monospace" font-size="11">1,000 kHz</text>
+          <text x="8" y="192" fill="#8FB3C2" font-family="monospace" font-size="11">250 µs/div</text>
+        </svg>
+      </div>
+    </div>
+
+    <section id="destaques">
+      <div class="wrap">
+        <h2>Destaques</h2>
+        <p class="sub">Tudo o que costuma falhar numa aula prática, resolvido numa única placa.</p>
+        <div class="grid">
+          <div class="card"><div class="icon">🔌</div><h3>Segura por projeto</h3><p>Sem tensão de rede na placa: adaptador SELV de 24 V DC. Todos os trilhos suportam curto indefinido.</p></div>
+          <div class="card"><div class="icon">📉</div><h3>Medição limpa</h3><p>Pré-reguladores chaveados + LDOs LT3045/LT3094: ripple &lt; 1 mVpp nos trilhos ±12 V.</p></div>
+          <div class="card"><div class="icon">〰️</div><h3>Gerador integrado</h3><p>DDS de 0,1 Hz a 1 MHz, até 20 Vpp, offset ±10 V, SYNC e varredura para Bode.</p></div>
+          <div class="card"><div class="icon">🎯</div><h3>Pronta para osciloscópio</h3><p>4 BNCs roteáveis, 40 test points com terra a 5 mm e calibrador de 1 kHz.</p></div>
+          <div class="card"><div class="icon">🧩</div><h3>Montagem visual</h3><p>70 portadores com símbolo serigrafado: o circuito montado tem a forma do esquema.</p></div>
+          <div class="card"><div class="icon">🧰</div><h3>Diagnóstico de falhas</h3><p>5 blocos com 10 falhas reais, acionadas pelo professor sob tampa trancada.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="arquitetura">
+      <div class="wrap">
+        <h2>Arquitetura</h2>
+        <p class="sub">Energia primeiro, depois geração e medição, por fim a área que o aluno toca.</p>
+<pre>Adaptador 24 V DC (SELV)
+   │
+[Proteção de entrada] ── PTC · TVS · diodo ideal
+   │
+   ├─► Buck ──────► filtro π ─► LT3045 ─► +12 V
+   ├─► Inversor ──► filtro π ─► LT3094 ─► −12 V
+   ├─► Buck 6 V ──► LDO + eFuse ───────► +5 V / +3,3 V
+   └─► Buck rastreador ─► LM317 ───────► 0–15 V ajustável
+
+ RP2040 ─► AD9833 ─► filtro ─► MDAC ─► offset ─► OPA552 ─► OUT / OUT-PWR / OUT-ISO / SYNC
+
+ MATRIZ DE MONTAGEM (portadores 2 mm) + BLOCOS A–E ─► 4× BNC · TPs ─► OSCILOSCÓPIO</pre>
+      </div>
+    </section>
+
+    <section id="especificacoes">
+      <div class="wrap">
+        <h2>Especificações</h2>
+        <p class="sub">Resumo. A especificação normativa completa está no CLAUDE.md do repositório.</p>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Subsistema</th><th>Especificação</th></tr></thead>
+            <tbody>
+              <tr><td>Entrada</td><td>24 V DC SELV, PTC 1,5 A, TVS, proteção contra inversão</td></tr>
+              <tr><td>Fonte simétrica</td><td>±12 V / 300 mA, ripple &lt; 1 mVpp, limite + LED de sobrecarga</td></tr>
+              <tr><td>Fonte lógica</td><td>+5 V / 500 mA com eFuse</td></tr>
+              <tr><td>Fonte ajustável</td><td>0–15 V / 0–200 mA, V e I no display</td></tr>
+              <tr><td>Gerador</td><td>Senoidal, triangular, quadrada, pulso · 0,1 Hz–1 MHz · 0–20 Vpp (≤ 100 kHz) · offset ±10 V · 50 Ω / 0 Ω / OUT-PWR 200 mA · OUT-ISO isolado · SYNC</td></tr>
+              <tr><td>Medição</td><td>4 BNC, 40 TP + 20 TPG, calibrador 1 kHz / 1,000 Vpp</td></tr>
+              <tr><td>Matriz</td><td>10 × 7 nós, 4 soquetes de 2 mm por nó, passo de 19,05 mm, 5 trilhos coloridos</td></tr>
+              <tr><td>PCB</td><td>4 camadas, ≈ 300 × 220 mm, FR-4 Tg 170, ENIG</td></tr>
+              <tr><td>Controle</td><td>RP2040, OLED 1,3", encoder, USB-C, SWD</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="status">
+      <div class="wrap">
+        <h2>Status do projeto</h2>
+        <p class="sub">Fase atual: <strong>Etapa 0, requisitos e arquitetura</strong>.</p>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>#</th><th>Etapa</th><th>Status</th></tr></thead>
+            <tbody>
+              <tr><td>0</td><td>Requisitos e arquitetura</td><td class="status on">● Em andamento</td></tr>
+              <tr><td>1–4</td><td>Energia: entrada, pré-reguladores, LDOs, fonte ajustável</td><td class="status todo">○ Planejada</td></tr>
+              <tr><td>5–7</td><td>Núcleo digital, gerador DDS, rede de medição</td><td class="status todo">○ Planejada</td></tr>
+              <tr><td>8–10</td><td>Matriz, blocos com falhas, portadores</td><td class="status todo">○ Planejada</td></tr>
+              <tr><td>11–12</td><td>Integração, layout, protótipo e bring-up</td><td class="status todo">○ Planejada</td></tr>
+              <tr><td>13–14</td><td>Firmware completo e piloto pedagógico</td><td class="status todo">○ Planejada</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="callout">
+          <strong>Custo estimado:</strong> R$ 2.552 por bancada (R$ 2.808 com 10 % de contingência), lote de 20 unidades.
+          Veja a <a href="https://github.com/nanovision80/senoide/raw/main/bom/senoide-bom-estimada.xlsx">BOM estimada (.xlsx)</a>.
+        </div>
+      </div>
+    </section>
+
+    <section id="documentacao">
+      <div class="wrap">
+        <h2>Documentação</h2>
+        <p class="sub">Material para professores, alunos e técnicos de laboratório.</p>
+        <div class="grid">
+          <a class="card" href="manuais.html" style="text-decoration:none"><h3>📘 Manuais</h3><p>Usuário, professor (falhas) e manutenção.</p></a>
+          <a class="card" href="experimentos.html" style="text-decoration:none"><h3>🧪 Experimentos</h3><p>Catálogo dos 18 experimentos e o que se vê no osciloscópio.</p></a>
+          <a class="card" href="https://github.com/nanovision80/senoide/tree/main/planos-de-aula" style="text-decoration:none"><h3>🗂️ Planos de aula</h3><p>Planos PA-xx para o professor, com sequência didática.</p></a>
+          <a class="card" href="https://github.com/nanovision80/senoide/tree/main/guias-de-laboratorio" style="text-decoration:none"><h3>🧾 Guias de laboratório</h3><p>Roteiros GL-xx para o aluno, com tabelas de medida.</p></a>
+          <a class="card" href="https://github.com/nanovision80/senoide/blob/main/hardware/sequencia-de-projeto.md" style="text-decoration:none"><h3>🛠️ Sequência de projeto</h3><p>Ordem de projeto, checklists e portas de aceite.</p></a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <span>Senoide SND-01 · hardware aberto sob licença MIT</span>
+      <span><a href="https://github.com/nanovision80/senoide">github.com/nanovision80/senoide</a></span>
+    </div>
+  </footer>
+</body>
+</html>

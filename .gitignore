@@ -1,0 +1,23 @@
+# KiCad
+*-backups/
+*.kicad_prl
+*.lck
+fp-info-cache
+_autosave-*
+*.bak
+# Produção (gerar sob demanda)
+hardware/**/producao/
+# Python
+__pycache__/
+*.pyc
+.venv/
+# Office
+~$*.xlsx
+.~lock.*#
+# Firmware
+firmware/build/
+# Sistema
+.DS_Store
+Thumbs.db
+# Configurações locais do agente
+.claude/settings.local.json

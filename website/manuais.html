@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Manuais — Senoide SND-01</title>
+  <meta name="description" content="Manual do usuário, manual do professor e manual de manutenção da bancada Senoide SND-01.">
+  <link rel="icon" href="img/senoide-icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="index.html"><img src="img/senoide-icon.svg" alt="">SENOIDE</a>
+      <nav class="nav" aria-label="Principal">
+        <a href="index.html">Visão geral</a>
+        <a href="experimentos.html">Experimentos</a>
+        <a href="manuais.html" aria-current="page">Manuais</a>
+        <a href="https://github.com/nanovision80/senoide">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap doc">
+    <aside class="toc" aria-label="Índice">
+      <h4>Manual do usuário</h4>
+      <ul>
+        <li><a href="#seguranca">1. Segurança</a></li>
+        <li><a href="#visao">2. Conhecendo a bancada</a></li>
+        <li><a href="#primeiros">3. Primeiros passos</a></li>
+        <li><a href="#fontes">4. Fontes de alimentação</a></li>
+        <li><a href="#gerador">5. Gerador de funções</a></li>
+        <li><a href="#medicao">6. Medição com osciloscópio</a></li>
+        <li><a href="#montagem">7. Montagem na matriz</a></li>
+        <li><a href="#problemas">8. Solução de problemas</a></li>
+      </ul>
+      <h4>Manual do professor</h4>
+      <ul>
+        <li><a href="#professor">9. Preparação das aulas</a></li>
+        <li><a href="#falhas">10. Blocos com falhas</a></li>
+      </ul>
+      <h4>Manutenção</h4>
+      <ul>
+        <li><a href="#manutencao">11. Conservação e verificação</a></li>
+        <li><a href="#firmware">12. Firmware</a></li>
+        <li><a href="#specs">13. Especificações</a></li>
+      </ul>
+    </aside>
+
+    <article>
+      <div class="callout">
+        <strong>Rascunho v0.1.</strong> A bancada está em desenvolvimento (etapa 0). Estes manuais descrevem o comportamento especificado e serão revisados após a validação do protótipo.
+      </div>
+
+      <h2 id="seguranca">1. Segurança</h2>
+      <ul>
+        <li>Use <strong>somente o adaptador de 24 V DC fornecido</strong> (certificado, SELV). A bancada não contém tensão de rede.</li>
+        <li>Monte e altere circuitos com a chave <strong>POWER desligada</strong>.</li>
+        <li>Conecte o terra da ponta de prova apenas a pontos <strong>GND</strong> (TPG ou trilho preto).</li>
+        <li>Mantenha a tampa de acrílico fechada; ela protege a área de conversão de energia e as chaves de falha.</li>
+        <li>Capacitores eletrolíticos têm polaridade (marcada no portador). Invertidos, podem aquecer.</li>
+        <li>Não apoie objetos metálicos sobre a matriz com a bancada ligada.</li>
+      </ul>
+
+      <h2 id="visao">2. Conhecendo a bancada</h2>
+<pre>┌──────────────────────────────────────────────────────────────────┐
+│ [24 V] [POWER]  LEDs: +12 -12 +5 V_aj   [TAMPA: conversores]     │
+│ ┌──────────────┐  ┌────────────────────────────────────────────┐ │
+│ │ GERADOR      │  │ +12  o o o o o o o o o o o o   (vermelho)  │ │
+│ │ OLED   (enc) │  │ A1  . . . . . . . . . . . . . . . . . J1   │ │
+│ │ [~] [^] [on] │  │         MATRIZ 10 x 7 nós (2 mm)           │ │
+│ │ OUT  SYNC    │  │ A7  . . . . . . . . . . . . . . . . . J7   │ │
+│ │ PWR  ISO     │  │ GND  o o o o o o o o o o o o   (preto)     │ │
+│ ├──────────────┤  │ -12 (azul)  +5 (laranja)  V_aj (amarelo)   │ │
+│ │ V_aj: V   I  │  └────────────────────────────────────────────┘ │
+│ │ (V)  (I lim) │   BLOCOS A  B  C  D  E   [TAMPA: DIPs]          │
+│ └──────────────┘   CH1 CH2 CH3 CH4 (BNC)       CAL 1 kHz         │
+└──────────────────────────────────────────────────────────────────┘</pre>
+
+      <h2 id="primeiros">3. Primeiros passos</h2>
+      <ol>
+        <li>Conecte o adaptador de 24 V ao conector de entrada.</li>
+        <li>Ligue a chave POWER. O LED POWER acende e os LEDs dos trilhos ficam <strong>verdes</strong>.</li>
+        <li>O display mostra o gerador com a <strong>saída desligada</strong> (segurança na partida).</li>
+        <li>Compense as pontas ×10 no terminal <strong>CAL 1 kHz</strong> antes de qualquer medida (veja o GL-01).</li>
+      </ol>
+
+      <h2 id="fontes">4. Fontes de alimentação</h2>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th>Trilho</th><th>Cor</th><th>Valor</th><th>Corrente</th><th>Proteção</th></tr></thead>
+          <tbody>
+            <tr><td>+12 V</td><td>vermelho</td><td>+12,0 V</td><td>300 mA</td><td>Limite em 350 mA, LED vermelho</td></tr>
+            <tr><td>−12 V</td><td>azul</td><td>−12,0 V</td><td>300 mA</td><td>Limite em 350 mA, LED vermelho</td></tr>
+            <tr><td>+5 V</td><td>laranja</td><td>+5,0 V</td><td>500 mA</td><td>eFuse em 600 mA</td></tr>
+            <tr><td>V_aj</td><td>amarelo</td><td>0–15 V (knob V)</td><td>0–200 mA (knob I)</td><td>Limitação de corrente ajustável</td></tr>
+            <tr><td>GND</td><td>preto</td><td>0 V</td><td>—</td><td>—</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Na fonte ajustável, regule primeiro o <strong>limite de corrente</strong> (knob I) e depois a tensão. O display mostra a tensão e a corrente fornecidas. Se um trilho for curto-circuitado, ele limita a corrente e acende o LED vermelho; remova o curto e o trilho volta sozinho.</p>
+
+      <h2 id="gerador">5. Gerador de funções</h2>
+      <ul>
+        <li><strong>Encoder</strong>: gire para alterar o valor selecionado; pressione para alternar entre frequência, amplitude, offset e duty cycle.</li>
+        <li><strong>Tecla ~</strong>: forma de onda (senoidal → triangular → quadrada → pulso).</li>
+        <li><strong>Tecla ▲</strong>: faixa ou passo do ajuste.</li>
+        <li><strong>Tecla on</strong>: liga e desliga a saída. O LED ao lado do BNC OUT indica saída ativa.</li>
+      </ul>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th>Saída</th><th>Uso</th></tr></thead>
+          <tbody>
+            <tr><td>OUT (BNC)</td><td>Sinal principal. Jumper 50 Ω (padrão) ou 0 Ω. A amplitude indicada vale para carga de alta impedância.</td></tr>
+            <tr><td>OUT-PWR (2 mm)</td><td>Saída de baixa impedância, até 200 mA, para cargas pesadas referenciadas ao GND (ex.: retificador de meia onda).</td></tr>
+            <tr><td>OUT-ISO (2 mm: A, CT, B)</td><td>Secundário isolado de um pequeno transformador acionado pelo OUT-PWR, com derivação central (CT). Use em retificadores em ponte e de onda completa, que exigem fonte flutuante. Faixa útil: 40–400 Hz.</td></tr>
+            <tr><td>SYNC (BNC)</td><td>Pulso TTL na frequência do sinal. Use como disparo externo do osciloscópio.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p><strong>Varredura:</strong> no menu, escolha início, fim e tempo de varredura (linear ou log). Com o SYNC no disparo e a base de tempo lenta, a envoltória na tela é a resposta em frequência do circuito.</p>
+      <p><strong>Modo dica:</strong> selecione o número do experimento e o display sugere V/div, s/div e a fonte de disparo.</p>
+
+      <h2 id="medicao">6. Medição com osciloscópio</h2>
+      <ul>
+        <li><strong>BNC CH1–CH4</strong>: conecte por cabo BNC e roteie cada canal ao nó desejado com os jumpers (ou cabo BNC–2 mm).</li>
+        <li><strong>Test points (TP)</strong>: cada TP tem um <strong>TPG</strong> (terra) a 5 mm. Use a <strong>mola de terra</strong> da ponta para medidas de ruído e sinais rápidos.</li>
+        <li><strong>CAL 1 kHz</strong>: quadrada de 1,000 Vpp para compensar a ponta ×10.</li>
+      </ul>
+      <div class="callout safe">Dica: um laço de terra longo (garra jacaré) capta ruído do ambiente. Se o sinal parecer "sujo", troque a garra pela mola antes de concluir qualquer coisa sobre o circuito.</div>
+
+      <h2 id="montagem">7. Montagem na matriz</h2>
+      <ol>
+        <li>Identifique no guia os nós (coordenadas A1…J7) e os portadores necessários.</li>
+        <li>Encaixe cada portador entre os dois nós indicados; o símbolo serigrafado deve coincidir com o esquema.</li>
+        <li>Ligue os nós aos trilhos com cabos de 2 mm, respeitando as cores.</li>
+        <li>Nos portadores de CI, o pino 1 é marcado com ●. O desacoplamento já está no portador.</li>
+        <li>Confira a montagem com o esquema e só então ligue a bancada.</li>
+      </ol>
+
+      <h2 id="problemas">8. Solução de problemas</h2>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th>Sintoma</th><th>Causa provável</th><th>Ação</th></tr></thead>
+          <tbody>
+            <tr><td>LED de trilho vermelho</td><td>Curto ou consumo acima do limite</td><td>Desligue, revise a montagem, procure portador invertido ou ponte indevida</td></tr>
+            <tr><td>Nenhum LED acende</td><td>Adaptador desconectado ou PTC de entrada atuado</td><td>Confira o adaptador; desligue por 1 minuto e religue</td></tr>
+            <tr><td>Sinal do gerador ausente</td><td>Saída desligada (tecla on)</td><td>Ative a saída; confira o LED do OUT</td></tr>
+            <tr><td>Amplitude pela metade</td><td>Carga de 50 Ω com jumper em 50 Ω</td><td>Esperado; use o jumper 0 Ω ou OUT-PWR para cargas baixas</td></tr>
+            <tr><td>Forma de onda "correndo"</td><td>Disparo mal configurado</td><td>Use o SYNC como disparo externo</td></tr>
+            <tr><td>Amp-op ceifando só de um lado</td><td>Trilho −12 V não conectado</td><td>Ligue o pino V− ao trilho azul</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="professor">9. Preparação das aulas</h2>
+      <ul>
+        <li>Siga o plano de aula PA-xx correspondente; ele traz a lista de materiais, a sequência didática e os resultados esperados.</li>
+        <li>Antes da aula: confira o kit de portadores pelo contorno da espuma do organizador e verifique os LEDs de trilho de cada bancada.</li>
+        <li>Após a aula: devolva todas as chaves DIP de falha à posição <strong>OFF</strong> e feche a tampa.</li>
+      </ul>
+
+      <h2 id="falhas">10. Blocos com falhas</h2>
+      <p>As chaves DIP ficam sob a tampa de acrílico, que abre com a chave Allen do professor. <strong>OFF = circuito normal.</strong> Nenhuma combinação de falhas danifica a bancada.</p>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th>Bloco</th><th>Circuito</th><th>DIP</th><th>Falha</th><th>Assinatura esperada</th></tr></thead>
+          <tbody>
+            <tr><td>A</td><td>Retificador em ponte + filtro</td><td>1</td><td>Diodo aberto</td><td>Ripple em 60 Hz em vez de 120 Hz (equivalente de meia onda) e ripple maior</td></tr>
+            <tr><td>A</td><td></td><td>2</td><td>Capacitor seco (ESR alto)</td><td>Ripple alto com degraus nos picos de carga</td></tr>
+            <tr><td>B</td><td>BJT emissor comum</td><td>1</td><td>C_E aberto</td><td>Ganho cai para ≈ R_C/R_E</td></tr>
+            <tr><td>B</td><td></td><td>2</td><td>R_B2 aberto</td><td>Transistor saturado; saída quase nula</td></tr>
+            <tr><td>B</td><td></td><td>3</td><td>C de acoplamento em curto</td><td>Polarização deslocada; ceifamento assimétrico</td></tr>
+            <tr><td>C</td><td>Amp-op inversor/não inversor</td><td>1</td><td>Realimentação aberta</td><td>Saída saturada (quadrada nos trilhos)</td></tr>
+            <tr><td>C</td><td></td><td>2</td><td>−V ausente</td><td>Semiciclo negativo ceifado</td></tr>
+            <tr><td>D</td><td>Oscilador ponte de Wien</td><td>1</td><td>Controle de ganho desativado</td><td>Senoide achatada/distorcida, amplitude nos trilhos</td></tr>
+            <tr><td>E</td><td>Regulador zener + transistor</td><td>1</td><td>Zener aberto</td><td>Saída sobe acompanhando a entrada</td></tr>
+            <tr><td>E</td><td></td><td>2</td><td>Transistor com fuga</td><td>Regulação de carga ruim; tensão sem carga acima do nominal</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="sub">Nota: o bloco A é alimentado pelo OUT-ISO (60 Hz simulados pelo gerador); ajuste a frequência conforme o roteiro.</p>
+
+      <h2 id="manutencao">11. Conservação e verificação</h2>
+      <ul>
+        <li><strong>Semanal:</strong> conferir os kits; limpar a matriz com ar seco (nunca líquidos).</li>
+        <li><strong>Semestral:</strong> medir os trilhos (±12 V ±1 %, +5 V ±2 %) e o calibrador (1,000 Vpp); verificar o ripple com mola de terra.</li>
+        <li><strong>Portadores danificados:</strong> substitua o componente ou o portador inteiro; os arquivos KiCad estão no repositório.</li>
+        <li>Guarde a bancada com o organizador fechado e sem portadores encaixados.</li>
+      </ul>
+
+      <h2 id="firmware">12. Firmware</h2>
+      <ol>
+        <li>Com a bancada desligada, mantenha pressionada a tecla <strong>▲</strong> e conecte o cabo USB-C ao computador.</li>
+        <li>A bancada aparece como unidade de disco <code>RPI-RP2</code>.</li>
+        <li>Copie o arquivo <code>senoide-fw-x.y.z.uf2</code> (seção <em>Releases</em> do GitHub) para a unidade.</li>
+        <li>A bancada reinicia sozinha. A calibração de fábrica é preservada.</li>
+      </ol>
+
+      <h2 id="specs">13. Especificações</h2>
+      <p>Veja o resumo na <a href="index.html#especificacoes">visão geral</a> e a especificação completa no <a href="https://github.com/nanovision80/senoide/blob/main/CLAUDE.md">CLAUDE.md</a> do repositório.</p>
+    </article>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <span>Senoide SND-01 · hardware aberto sob licença MIT</span>
+      <span><a href="https://github.com/nanovision80/senoide">github.com/nanovision80/senoide</a></span>
+    </div>
+  </footer>
+</body>
+</html>

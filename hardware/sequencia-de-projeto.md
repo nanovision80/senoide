@@ -1,0 +1,156 @@
+# Sequência de projeto dos componentes eletrônicos — Senoide SND-01
+
+Este documento detalha **em que ordem** cada subsistema é projetado, **por quê** e **como se decide que ele está pronto**. A especificação normativa (valores-alvo) está no [`CLAUDE.md`](../CLAUDE.md); aqui ficam o raciocínio, os checklists e os critérios de aceite.
+
+## Lógica da ordem
+
+```
+ 0 Requisitos ─► 1 Entrada ─► 2 Pré-reg. ─► 3 LDOs ─► 4 Fonte aj.
+                                              │
+                                              ├─► 5 Digital ─► 6 Gerador DDS ─► 7 Medição
+                                              │
+                                              └─► 8 Matriz ─► 9 Blocos A–E ─► 10 Portadores
+                                                                     │
+                                  11 Integração/layout ◄─────────────┘
+                                         │
+                                  12 Protótipo/bring-up ─► 13 Firmware ─► 14 Piloto
+```
+
+1. **Energia primeiro.** Todo circuito depende dos trilhos, e o ruído e a proteção definem o que é possível medir depois.
+2. **Do mais arriscado ao menos arriscado.** O conversor inversor e o estágio de saída do gerador concentram o risco de EMI e de estabilidade, por isso são resolvidos cedo.
+3. **O que o aluno toca vem por último**, porque herda restrições (correntes, proteções, pinagem) das etapas anteriores.
+4. **O bring-up repete a ordem do projeto**, então uma falha na placa aponta para uma única etapa.
+
+---
+
+## Etapa 0: Requisitos e arquitetura
+
+- [ ] Orçamento de potência por trilho (pior caso: todos os trilhos no limite + gerador a 200 mA).
+- [ ] Orçamento de ruído: ripple admissível em cada ponto da cadeia (pré-reg. → filtro π → LDO).
+- [ ] Planejamento de frequências: chaveamento ≈ 400 kHz, longe da faixa de interesse do DDS; verificar harmônicos versus filtro de reconstrução.
+- [ ] Floorplan preliminar: zona chaveada × zona analógica × matriz.
+- [ ] Definição do stackup de 4 camadas com o fabricante (impedância de 50 Ω).
+
+**Porta de aceite:** documentos de orçamento revisados; floorplan aprovado.
+
+## Etapa 1: Entrada de energia e proteção
+
+Componentes: J1, F1 (PTC 1,5 A), D1 (SMBJ28A), U1 (LM74700) + Q1, SW1, LED1.
+
+- [ ] Dimensionar o PTC para a corrente de pico de partida (inrush dos capacitores de entrada).
+- [ ] Verificar que a TVS grampeia abaixo do máximo absoluto dos buck (60 V) e acima de 26,4 V (24 V + 10 %).
+- [ ] Simular a inversão de polaridade e a conexão "a quente" do adaptador.
+
+**Porta de aceite:** inversão de polaridade e surto de 36 V sem dano, em simulação e em bancada.
+
+## Etapa 2: Pré-reguladores chaveados
+
+Componentes: U2 (buck +15,5 V), U3 (inversor −15,5 V), U4 (buck +6 V), U5 (buck rastreador), L1–L4, filtros π.
+
+- [ ] Calcular indutores e capacitores (ripple de corrente de 30–40 %).
+- [ ] Inversor: verificar que a tensão na chave (Vin + |Vout| ≈ 40 V) e a corrente de pico ficam dentro dos limites.
+- [ ] Sincronizar os conversores e intercalar as fases.
+- [ ] Filtro π pós-chaveado: atenuação > 40 dB na frequência de chaveamento.
+- [ ] Malha do buck rastreador: Vout = V_aj + 2,5 V, com resposta mais lenta que a do LM317.
+
+**Porta de aceite:** eficiência > 85 %, ripple pré-LDO < 20 mVpp, temperatura < 60 °C a plena carga.
+
+## Etapa 3: Pós-reguladores lineares e proteções
+
+Componentes: U6 (LT3045), U7 (LT3094), U8 (+5 V), U9 (eFuse), U10 (+3,3 V), LED2–LED5, Q3–Q6.
+
+- [ ] Ajustar ILIM para 350 mA e usar PGOOD para o LED de sobrecarga.
+- [ ] Soft-start comum para ±12 V (sequenciamento simétrico).
+- [ ] Verificar a dissipação (3,5 V × 0,3 A ≈ 1 W por LDO) e a área de cobre térmica.
+
+**Porta de aceite:** ripple < 1 mVpp (BW 20 MHz); curto contínuo sem dano; ±12 V sobem simultaneamente (±1 ms).
+
+## Etapa 4: Fonte ajustável
+
+Componentes: U11 (LM317), Q2/Q7 (limitação), U12 (INA180), RV1/RV2, HS1.
+
+- [ ] Limitação de corrente ajustável de 0 a 200 mA.
+- [ ] Leitura de V e I pelo ADC do RP2040 (divisor + INA180).
+- [ ] Verificar a dissipação no pior caso com o rastreador.
+
+**Porta de aceite:** 0–15 V, limite de 0–200 mA, dissipação no LM317 < 1 W em qualquer ponto de operação.
+
+## Etapa 5: Núcleo digital
+
+Componentes: U13 (RP2040), U14 (flash), Y1, DISP1, ENC1, SW2–SW4, J2 (USB-C) + U15, J3 (SWD).
+
+- [ ] Seguir o design de referência do RP2040 (desacoplamento, cristal, flash).
+- [ ] Barramentos: SPI para AD9833/AD5443/MCP4822, I²C para o OLED, ADC para V/I.
+- [ ] Isolar o retorno digital da zona analógica pelo floorplan (o plano de terra é único).
+
+**Porta de aceite:** boot por USB, gravação por SWD, display e encoder funcionando.
+
+## Etapa 6: Gerador DDS
+
+Componentes: U16 (AD9833), X1, filtro elíptico de 7ª ordem, U17 (AD5443), U18 (MCP4822), U19/U20 (OPA2192), U21 (OPA552), U22 (TLV3501), J4–J6, T1 (transformador de isolação do OUT-ISO), J11.
+
+- [ ] Filtro de reconstrução com fc ≈ 2 MHz e atenuação > 60 dB em 25 MHz − 1 MHz.
+- [ ] Controle de amplitude pelo MDAC (0–100 %, 12 bits).
+- [ ] Offset somado antes do estágio de potência (±10 V).
+- [ ] Estabilidade do OPA552 com carga capacitiva (cabo): resistor de isolação e rede de compensação.
+- [ ] Onda quadrada pelo comparador (tempo de subida < 20 ns) e SYNC.
+- [ ] OUT-ISO: escolher T1 (2 VA, 1:1+1); verificar a saturação do núcleo em 40 Hz com ±10 V de pico e a corrente de magnetização frente ao limite do OPA552; impedir offset DC no primário (capacitor de bloqueio ou offset forçado a 0 V quando o OUT-ISO estiver em uso).
+
+**Porta de aceite:** faixa, amplitude, offset e THD conforme a seção 4.3 do CLAUDE.md; curto na saída sem dano.
+
+## Etapa 7: Rede de medição
+
+Componentes: J7–J10, TP1–TP40, TPG1–TPG20, D2–D11, U23, divisor de precisão.
+
+- [ ] Cada TP com um TPG a ≤ 5 mm.
+- [ ] Roteamento dos BNCs por jumpers com o mínimo de comprimento de trilha.
+- [ ] Calibrador: 1 kHz por PWM, buffer e divisor de 0,1 % para 1,000 Vpp.
+
+**Porta de aceite:** calibrador em 1,000 Vpp ±0,5 %; ESD de ±8 kV em contato sem falha.
+
+## Etapa 8: Matriz de montagem
+
+- [ ] Grade de 10 × 7 nós, 4 soquetes por nó, passo de 19,05 mm.
+- [ ] Trilhos de borda com cores normatizadas; trilhas largas para os retornos de GND.
+- [ ] Serigrafia de coordenadas (A1…J7).
+
+**Porta de aceite:** resistência de contato < 10 mΩ; continuidade de 100 % dos nós.
+
+## Etapa 9: Blocos fixos com inserção de falhas
+
+- [ ] Projetar cada falha para que a assinatura no osciloscópio seja inequívoca.
+- [ ] Garantir que nenhuma combinação de falhas danifique o bloco ou a bancada.
+- [ ] Imprimir o esquema do bloco na serigrafia, ao lado do circuito.
+
+**Porta de aceite:** cada posição de DIP produz a assinatura esperada, documentada no manual do professor.
+
+## Etapa 10: Portadores de componentes
+
+- [ ] Padrão mecânico: 19 × 38 mm (simples) e 38 × 38 mm (transistor/CI).
+- [ ] Serigrafia com símbolo, valor e polaridade.
+- [ ] Portador de CI com soquete torneado e desacoplamento embutido.
+
+**Porta de aceite:** encaixe e retirada sem ferramenta; 5.000 ciclos sem perda de contato.
+
+## Etapa 11: Integração e layout
+
+- [ ] Captura completa no KiCad (hierárquica, uma folha por etapa).
+- [ ] Layout: zona chaveada isolada, microstrip de 50 Ω, via-stitching, cobre térmico.
+- [ ] DRC/ERC limpos; revisão de layout por par; DFM com o fabricante.
+- [ ] Congelar a BOM e atualizar `tools/gerar_bom.py` com os part numbers finais.
+
+**Porta de aceite:** pacote de fabricação aprovado (Gerber, drill, pick-and-place, BOM).
+
+## Etapa 12: Protótipo e bring-up
+
+Ordem de energização: **1 → 2 → 3 → 4 → 5 → 6 → 7 → 8 → 9**. Use uma fonte de bancada com limite de corrente na primeira energização.
+
+**Porta de aceite:** todos os ensaios da seção 8 do CLAUDE.md aprovados.
+
+## Etapa 13: Firmware completo
+
+**Porta de aceite:** todas as funções da seção 5.3 do CLAUDE.md, incluindo calibração de fábrica.
+
+## Etapa 14: Piloto pedagógico
+
+**Porta de aceite:** tempo médio de montagem < 10 min por experimento em 2 turmas; questionário de satisfação aplicado; ajustes registrados.
