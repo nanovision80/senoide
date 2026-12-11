@@ -203,4 +203,22 @@ python3 -m http.server -d website 8000
 
 ## Licença
 
-Distribuído sob a licença **MIT**. Veja [`LICENSE`](LICENSE).
+Copyright © 2026 nanovision80. Distribuído sob a **Licença MIT**; o texto integral está em [`LICENSE`](LICENSE).
+
+**O que a licença cobre:** todo o conteúdo deste repositório, ou seja, projeto de hardware (esquemáticos, PCB e mecânica), firmware, scripts, BOM, website, manuais, planos de aula e guias de laboratório.
+
+| | |
+|---|---|
+| ✅ **Permitido** | Usar, copiar, modificar, mesclar, publicar, distribuir, sublicenciar e vender, inclusive para fins comerciais (por exemplo, fabricar e vender bancadas ou usar o material em cursos pagos) |
+| 📌 **Condição** | Manter o aviso de copyright e o texto da licença em todas as cópias ou partes substanciais |
+| ⚠️ **Sem garantia** | O projeto é fornecido "no estado em que se encontra", sem garantias; os autores não respondem por danos decorrentes do uso |
+
+**Como dar o crédito** em trabalhos derivados (forks, placas fabricadas, apostilas):
+
+> Baseado no projeto Senoide SND-01 (https://github.com/nanovision80/senoide), © 2026 nanovision80, licença MIT.
+
+**Segurança.** O projeto foi especificado para operar exclusivamente com alimentação SELV de 24 V DC. Quem fabrica, monta ou modifica uma bancada é responsável por validá-la; modificações que introduzam tensão de rede estão fora do escopo do projeto.
+
+**Marcas de terceiros.** Nomes de fabricantes, componentes e ferramentas citados (Texas Instruments, Analog Devices, Raspberry Pi, KiCad e outros) pertencem a seus respectivos donos e aparecem apenas como referência técnica.
+
+> Nota: a MIT é uma licença de software amplamente usada também em hardware aberto. Se no futuro for preferível uma licença específica de hardware com termos igualmente permissivos, a equivalente é a [CERN-OHL-P v2](https://ohwr.org/cern_ohl_p_v2.txt).
