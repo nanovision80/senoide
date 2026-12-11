@@ -72,7 +72,7 @@ A **Senoide SND-01** é uma bancada didática que reúne numa única placa tudo 
 
 | Subsistema | Especificação |
 |---|---|
-| Entrada | 24 V DC SELV, PTC 1,5 A, TVS, proteção contra inversão (diodo ideal) |
+| Entrada | 24 V DC SELV, PTC 2,5 A, TVS, proteção contra inversão (diodo ideal) |
 | Fonte simétrica | ±12 V / 300 mA, ripple < 1 mVpp, limite de corrente + LED de sobrecarga |
 | Fonte lógica | +5 V / 500 mA com eFuse |
 | Fonte ajustável | 0–15 V / 0–200 mA (limite ajustável), V e I no display |
@@ -164,9 +164,9 @@ Valores da [BOM estimada](bom/senoide-bom-estimada.xlsx) (R$, dez/2026, lote de 
 
 | | R$ |
 |---|---:|
-| Por bancada | 2.552,40 |
-| Por bancada + 10 % de contingência | 2.807,64 |
-| Lote de 20 bancadas (com contingência) | 56.152,80 |
+| Por bancada | 2.553,40 |
+| Por bancada + 10 % de contingência | 2.808,74 |
+| Lote de 20 bancadas (com contingência) | 56.174,80 |
 
 Para regenerar a planilha: `python3 tools/gerar_bom.py` (requer `openpyxl`).
 

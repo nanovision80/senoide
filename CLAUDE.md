@@ -82,10 +82,10 @@ senoide/
 ```
 Adaptador 24 V DC (SELV, externo)
    │
-[Proteção de entrada] PTC 1,5 A · TVS SMBJ28A · diodo ideal LM74700 + MOSFET · chave liga/desliga
+[Proteção de entrada] PTC 2,5 A / 60 V · TVS SMBJ24A · diodo ideal LM74700 + MOSFET · chave liga/desliga
    │ 24 V
-   ├─► Buck U2 ───────── +15,5 V ─► filtro π ─► LDO LT3045 ─► +12 V (350 mA)
-   ├─► Inversor U3 ───── −15,5 V ─► filtro π ─► LDO LT3094 ─► −12 V (350 mA)
+   ├─► Buck U2 ───────── +15,5 V ─► filtro π ─► LDO LT3045 ─► +12 V (400 mA)
+   ├─► Inversor U3 ───── −15,5 V ─► filtro π ─► LDO LT3094 ─► −12 V (400 mA)
    ├─► Buck U4 ────────── +6 V ──► LDO AP7361C ─► eFuse TPS2596 ─► +5 V (600 mA)
    │                                └─► LDO AP2112K ─► +3,3 V (MCU)
    └─► Buck rastreador U5 (Vout+2,5 V) ─► LM317 + limitação ─► 0–15 V (0–200 mA)
@@ -110,16 +110,16 @@ Blocos fixos A–E com chaves DIP de falha sob a tampa
 | Parâmetro | Valor |
 |---|---|
 | Entrada | 24 V DC ±10 %, adaptador externo certificado SELV (ex.: Mean Well GST36B24) |
-| Corrente máxima de entrada | 1,5 A (PTC rearmável) |
-| Proteção | TVS 28 V / 600 W, diodo ideal contra inversão (LM74700 + MOSFET N), PTC |
+| Corrente máxima de entrada | 1,42 A no pior caso com 21,6 V (ver [orçamento de potência](hardware/orcamento-de-potencia.md)) |
+| Proteção | PTC rearmável 60 V / Ihold 2,5 A (MF-RX250), TVS 24 V / 600 W (SMBJ24A), diodo ideal contra inversão (LM74700 + MOSFET N) |
 | Conector | DC jack 5,5 × 2,1 mm (centro positivo) |
 
 ### 4.2 Trilhos de alimentação
 
 | Trilho | Tensão | Corrente | Proteção | Topologia | Ruído-alvo |
 |---|---|---|---|---|---|
-| +12 V | +12,0 V ±1 % | 300 mA (ILIM 350 mA) | ILIM + PGOOD → LED | Buck → filtro π → LT3045 | < 1 mVpp (BW 20 MHz) |
-| −12 V | −12,0 V ±1 % | 300 mA (ILIM 350 mA) | ILIM + PGOOD → LED | Inversor → filtro π → LT3094 | < 1 mVpp |
+| +12 V | +12,0 V ±1 % | 300 mA (ILIM 400 mA) | ILIM + PGOOD → LED | Buck → filtro π → LT3045 | < 1 mVpp (BW 20 MHz) |
+| −12 V | −12,0 V ±1 % | 300 mA (ILIM 400 mA) | ILIM + PGOOD → LED | Inversor → filtro π → LT3094 | < 1 mVpp |
 | +5 V | +5,0 V ±2 % | 500 mA (eFuse 600 mA) | eFuse TPS2596 | Buck 6 V → LDO | < 5 mVpp |
 | +3,3 V | interno (MCU) | — | — | LDO | — |
 | V_aj | 0–15 V | 0–200 mA, limite ajustável | Limitação de corrente | Buck rastreador → LM317 | < 2 mVpp |
@@ -138,7 +138,7 @@ Requisitos adicionais:
 | Formas de onda | Senoidal, triangular, quadrada, pulso (duty 1–99 %) |
 | Frequência | 0,1 Hz – 1 MHz, resolução de 0,1 Hz |
 | Amplitude | 0–20 Vpp até 100 kHz; 0–5 Vpp até 1 MHz (em carga de alta impedância) |
-| Offset DC | ±10 V, resolução de 10 mV |
+| Offset DC | ±10 V, resolução de 10 mV; o firmware limita a soma do módulo do offset com a tensão de pico a 12,5 V (excursão do OPA552 com ±15,5 V) |
 | Distorção (senoidal) | THD < 0,5 % até 100 kHz |
 | Saídas | OUT (BNC, 50 Ω ou 0 Ω por jumper), OUT-PWR (2 mm, 0 Ω, até 200 mA), OUT-ISO (2 mm: A, CT, B — secundário isolado do transformador T1), SYNC (BNC, TTL 3,3 V) |
 | Proteção da saída | Limitação de corrente do OPA552 + proteção térmica; suporta curto contínuo |
@@ -221,7 +221,7 @@ As falhas são acionadas por chaves DIP **sob a tampa de acrílico**, que só ab
 
 - C/C++ com Pico SDK.
 - Tarefas:
-  - controle do AD9833, do MDAC e do DAC de offset;
+  - controle do AD9833, do MDAC e do DAC de offset, limitando a soma do módulo do offset com a tensão de pico a 12,5 V;
   - varredura de frequência;
   - interface (OLED + encoder);
   - calibrador de 1 kHz por PWM;
@@ -267,7 +267,7 @@ Resumo (gerado pela planilha):
 
 | Subsistema | Custo/bancada (R$) |
 |---|---:|
-| 01 Entrada de energia | 28,00 |
+| 01 Entrada de energia | 29,00 |
 | 02 Pré-reguladores chaveados | 100,80 |
 | 03 Pós-reguladores lineares | 114,30 |
 | 04 Fonte ajustável | 28,90 |
@@ -281,9 +281,9 @@ Resumo (gerado pela planilha):
 | 12 Portadores de componentes | 299,30 |
 | 13 Acessórios e cabos | 317,00 |
 | 14 Mecânica | 264,00 |
-| **Total por bancada** | **2.552,40** |
-| **Com contingência de 10 %** | **2.807,64** |
-| **Lote de 20 com contingência** | **56.152,80** |
+| **Total por bancada** | **2.553,40** |
+| **Com contingência de 10 %** | **2.808,74** |
+| **Lote de 20 com contingência** | **56.174,80** |
 
 > A proposta inicial estimava ≈ R$ 1.700 por bancada. O detalhamento da BOM elevou o valor, sobretudo por causa dos 340 soquetes de 2 mm da matriz, da fabricação e montagem da PCB grande e dos acessórios.
 >

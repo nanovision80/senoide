@@ -54,8 +54,8 @@ SUBSISTEMAS = [
 # (subsistema_idx, ref, descrição, fabricante, part number, encapsulamento, qtd, preço unit., observação)
 BOM = [
     (1, "J1", "Conector DC jack 5,5×2,1 mm, 5 A", "CUI Devices", "PJ-102AH", "THT", 1, 4.50, ""),
-    (1, "F1", "Fusível PTC rearmável 1,5 A / 30 V", "Bourns", "MF-R150", "THT", 1, 2.00, ""),
-    (1, "D1", "TVS unidirecional 28 V, 600 W", "Littelfuse", "SMBJ28A", "SMB", 1, 1.80, "Grampeia surtos do adaptador"),
+    (1, "F1", "Fusível PTC rearmável 2,5 A / 60 V", "Bourns", "MF-RX250", "THT", 1, 3.00, "Ihold ≥ 1,42 A a 50 °C (orçamento de potência)"),
+    (1, "D1", "TVS unidirecional 24 V, 600 W", "Littelfuse", "SMBJ24A", "SMB", 1, 1.80, "Vc 38,9 V: mantém a chave do U3 abaixo de 60 V"),
     (1, "U1", "Controlador de diodo ideal 3–65 V (proteção contra inversão)", "Texas Instruments", "LM74700-Q1", "SOT-23-6", 1, 9.00, ""),
     (1, "Q1", "MOSFET N 60 V, ~3 mΩ", "Infineon", "BSC028N06NS", "TDSON-8", 1, 7.50, ""),
     (1, "SW1", "Chave liga/desliga de painel 3 A", "Genérico", "KCD1", "Painel", 1, 3.00, ""),
@@ -68,8 +68,8 @@ BOM = [
     (2, "C (pré-reg.)", "Cerâmico 10 µF / 50 V X7R", "Murata", "GRM32ER71H106KA12", "1210", 12, 1.20, ""),
     (2, "C (bulk)", "Eletrolítico de polímero 100 µF / 25 V", "Panasonic", "SVPF (série)", "SMD", 4, 3.50, ""),
     (2, "FB1–FB6", "Ferrite bead 600 Ω @ 100 MHz, 2 A (filtro π pós-chaveado)", "Murata", "BLM31KN601SN1L", "1206", 6, 0.40, ""),
-    (3, "U6", "LDO ultra baixo ruído +12 V / 500 mA (ILIM, PGOOD)", "Analog Devices", "LT3045EDD", "DFN-10", 1, 48.00, "ILIM ajustado em 350 mA"),
-    (3, "U7", "LDO ultra baixo ruído −12 V / 500 mA (ILIM, PGOOD)", "Analog Devices", "LT3094EDD", "DFN-10", 1, 52.00, "ILIM ajustado em 350 mA"),
+    (3, "U6", "LDO ultra baixo ruído +12 V / 500 mA (ILIM, PGOOD)", "Analog Devices", "LT3045EDD", "DFN-10", 1, 48.00, "ILIM ajustado em 400 mA"),
+    (3, "U7", "LDO ultra baixo ruído −12 V / 500 mA (ILIM, PGOOD)", "Analog Devices", "LT3094EDD", "DFN-10", 1, 52.00, "ILIM ajustado em 400 mA"),
     (3, "U8", "LDO +5 V / 1 A", "Diodes Inc.", "AP7361C-50", "SOT-89", 1, 2.50, ""),
     (3, "U9", "eFuse 2,7–19 V, limite ajustável (+5 V)", "Texas Instruments", "TPS2596 (família)", "VSON-10", 1, 7.00, "Limite em 600 mA"),
     (3, "U10", "LDO +3,3 V / 600 mA (MCU)", "Diodes Inc.", "AP2112K-3.3", "SOT-23-5", 1, 1.20, ""),

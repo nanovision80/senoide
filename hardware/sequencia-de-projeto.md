@@ -25,7 +25,7 @@ Este documento detalha **em que ordem** cada subsistema é projetado, **por quê
 
 ## Etapa 0: Requisitos e arquitetura
 
-- [ ] Orçamento de potência por trilho (pior caso: todos os trilhos no limite + gerador a 200 mA).
+- [x] Orçamento de potência por trilho (pior caso: todos os trilhos no limite + gerador a 200 mA): [`orcamento-de-potencia.md`](orcamento-de-potencia.md).
 - [ ] Orçamento de ruído: ripple admissível em cada ponto da cadeia (pré-reg. → filtro π → LDO).
 - [ ] Planejamento de frequências: chaveamento ≈ 400 kHz, longe da faixa de interesse do DDS; verificar harmônicos versus filtro de reconstrução.
 - [ ] Floorplan preliminar: zona chaveada × zona analógica × matriz.
@@ -35,10 +35,12 @@ Este documento detalha **em que ordem** cada subsistema é projetado, **por quê
 
 ## Etapa 1: Entrada de energia e proteção
 
-Componentes: J1, F1 (PTC 1,5 A), D1 (SMBJ28A), U1 (LM74700) + Q1, SW1, LED1.
+Componentes: J1, F1 (PTC MF-RX250, 2,5 A / 60 V), D1 (SMBJ24A), U1 (LM74700) + Q1, SW1, LED1.
 
 - [ ] Dimensionar o PTC para a corrente de pico de partida (inrush dos capacitores de entrada).
-- [ ] Verificar que a TVS grampeia abaixo do máximo absoluto dos buck (60 V) e acima de 26,4 V (24 V + 10 %).
+- [ ] Verificar que a TVS grampeia abaixo do máximo absoluto dos buck (60 V), contando os 15,5 V somados na chave do inversor U3, e acima de 26,4 V (24 V + 10 %).
+- [ ] SMBJ24A: medir a corrente de fuga com 26,4 V (acima do VRWM de 24 V, abaixo do VBR mínimo de 26,7 V).
+- [ ] Definir a forma do surto de 36 V do ensaio. Um surto longo faz a TVS conduzir até o PTC desarmar; verificar a energia na TVS e o tempo de desarme do PTC.
 - [ ] Simular a inversão de polaridade e a conexão "a quente" do adaptador.
 
 **Porta de aceite:** inversão de polaridade e surto de 36 V sem dano, em simulação e em bancada.
@@ -59,7 +61,7 @@ Componentes: U2 (buck +15,5 V), U3 (inversor −15,5 V), U4 (buck +6 V), U5 (buc
 
 Componentes: U6 (LT3045), U7 (LT3094), U8 (+5 V), U9 (eFuse), U10 (+3,3 V), LED2–LED5, Q3–Q6.
 
-- [ ] Ajustar ILIM para 350 mA e usar PGOOD para o LED de sobrecarga.
+- [ ] Ajustar ILIM para 400 mA e usar PGOOD para o LED de sobrecarga.
 - [ ] Soft-start comum para ±12 V (sequenciamento simétrico).
 - [ ] Verificar a dissipação (3,5 V × 0,3 A ≈ 1 W por LDO) e a área de cobre térmica.
 
@@ -91,7 +93,7 @@ Componentes: U16 (AD9833), X1, filtro elíptico de 7ª ordem, U17 (AD5443), U18 
 
 - [ ] Filtro de reconstrução com fc ≈ 2 MHz e atenuação > 60 dB em 25 MHz − 1 MHz.
 - [ ] Controle de amplitude pelo MDAC (0–100 %, 12 bits).
-- [ ] Offset somado antes do estágio de potência (±10 V).
+- [ ] Offset somado antes do estágio de potência (±10 V), com o firmware limitando a soma do módulo do offset com a tensão de pico a 12,5 V.
 - [ ] Estabilidade do OPA552 com carga capacitiva (cabo): resistor de isolação e rede de compensação.
 - [ ] Onda quadrada pelo comparador (tempo de subida < 20 ns) e SYNC.
 - [ ] OUT-ISO: escolher T1 (2 VA, 1:1+1); verificar a saturação do núcleo em 40 Hz com ±10 V de pico e a corrente de magnetização frente ao limite do OPA552; impedir offset DC no primário (capacitor de bloqueio ou offset forçado a 0 V quando o OUT-ISO estiver em uso).
