@@ -27,36 +27,38 @@ Este documento detalha **em que ordem** cada subsistema é projetado, **por quê
 
 - [x] Orçamento de potência por trilho (pior caso: todos os trilhos no limite + gerador a 200 mA): [`orcamento-de-potencia.md`](orcamento-de-potencia.md).
 - [x] Revisão de disponibilidade dos componentes (AliExpress/LCSC), com recomendável e substituto na BOM: [`selecao-de-componentes.md`](selecao-de-componentes.md).
-- [ ] Orçamento de ruído: ripple admissível em cada ponto da cadeia (pré-reg. → filtro π → LDO).
-- [ ] Planejamento de frequências: chaveamento ≈ 400 kHz, longe da faixa de interesse do DDS; verificar harmônicos versus filtro de reconstrução.
-- [ ] Floorplan preliminar: zona chaveada × zona analógica × matriz.
+- [x] Orçamento de ruído: ripple admissível em cada ponto da cadeia (pré-reg. → filtro π → LDO): [`orcamento-de-ruido.md`](orcamento-de-ruido.md).
+- [ ] Planejamento de frequências: chaveamento ≈ 400 kHz, longe da faixa de interesse do DDS; verificar harmônicos versus filtro de reconstrução; decidir a origem do relógio de sincronismo (R8 do orçamento de ruído).
+- [ ] Floorplan preliminar: zona chaveada × zona analógica × matriz, com as regras da seção 9 do orçamento de ruído.
 - [ ] Definição do stackup de 4 camadas com o fabricante (impedância de 50 Ω).
 
 **Porta de aceite:** documentos de orçamento revisados; floorplan aprovado.
 
 ## Etapa 1: Entrada de energia e proteção
 
-Componentes: J1, F1 (PTC RXEF250, 2,5 A / ≥ 60 V), D1 (SMBJ24A), U1 (LM74700) + Q1, SW1, LED1.
+Componentes: J1, F1 (PTC RXEF250, 2,5 A / ≥ 60 V), D1 (SMBJ24A), L9 (choque de modo comum), U1 (LM74700) + Q1, SW1, LED1.
 
 - [ ] Dimensionar o PTC para a corrente de pico de partida (inrush dos capacitores de entrada).
 - [ ] Verificar que a TVS grampeia abaixo do máximo absoluto dos buck (60 V), contando os 15,5 V somados na chave do inversor U3, e acima de 26,4 V (24 V + 10 %).
 - [ ] SMBJ24A: medir a corrente de fuga com 26,4 V (acima do VRWM de 24 V, abaixo do VBR mínimo de 26,7 V).
 - [ ] Definir a forma do surto de 36 V do ensaio. Um surto longo faz a TVS conduzir até o PTC desarmar; verificar a energia na TVS e o tempo de desarme do PTC.
 - [ ] Simular a inversão de polaridade e a conexão "a quente" do adaptador.
+- [ ] Choque de modo comum L9 (≥ 1 mH, ≥ 2 A) junto ao J1: verificar a queda DC e a ressonância com os capacitores de entrada.
 
 **Porta de aceite:** inversão de polaridade e surto de 36 V sem dano, em simulação e em bancada.
 
 ## Etapa 2: Pré-reguladores chaveados
 
-Componentes: U2 (buck +15,5 V), U3 (inversor −15,5 V), U4 (buck +6 V) e U5 (buck rastreador), todos TPS54360; D12–D15 (roda livre); L1–L4, filtros π.
+Componentes: U2 (buck +15,5 V), U3 (inversor −15,5 V), U4 (buck +6 V) e U5 (buck rastreador), todos TPS54360; D12–D15 (roda livre); L1–L4 (33 µH); filtros π (L5–L8, C_d).
 
-- [ ] Calcular indutores e capacitores (ripple de corrente de 30–40 %).
+- [ ] Confirmar indutores e capacitores (33 µH; 6 × 10 µF na saída do inversor) com a capacitância efetiva sob polarização.
 - [ ] Inversor: verificar que a tensão na chave (Vin + |Vout| ≈ 40 V) e a corrente de pico ficam dentro dos limites.
-- [ ] Sincronizar os conversores e intercalar as fases.
-- [ ] Filtro π pós-chaveado: atenuação > 40 dB na frequência de chaveamento.
+- [ ] Sincronizar os conversores pelo RT/CLK e intercalar as fases; no inversor, acoplar o relógio por 10 pF (o GND do CI fica em −15,5 V).
+- [ ] Filtro π pós-chaveado: atenuação ≥ 40 dB em 400 kHz (4,7 µH + 2 × 10 µF) e ressonância amortecida por eletrolítico de alumínio (pico ≤ 4 dB).
+- [ ] Medir o limiar do Eco-mode de U2 e U3 em vazio (devem ficar em PWM fixo); plano B: pré-carga ou LM76003.
 - [ ] Malha do buck rastreador: Vout = V_aj + 2,5 V, com resposta mais lenta que a do LM317.
 
-**Porta de aceite:** eficiência > 85 %, ripple pré-LDO < 20 mVpp, temperatura < 60 °C a plena carga.
+**Porta de aceite:** eficiência > 85 %; ripple ≤ 20 mVpp na saída de cada conversor e ≤ 0,2 mVpp na entrada de cada LDO; temperatura < 60 °C a plena carga.
 
 ## Etapa 3: Pós-reguladores lineares e proteções
 
@@ -75,6 +77,7 @@ Componentes: U11 (LM317), Q2/Q7 (limitação), U12 (INA180), RV1/RV2, HS1.
 - [ ] Limitação de corrente ajustável de 0 a 200 mA.
 - [ ] Leitura de V e I pelo ADC do RP2040 (divisor + INA180).
 - [ ] Verificar a dissipação no pior caso com o rastreador.
+- [ ] C_ADJ de 10 µF no LM317 + diodo de descarga; o limitador de corrente precisa atuar com C_ADJ presente (R4 do orçamento de ruído).
 
 **Porta de aceite:** 0–15 V, limite de 0–200 mA, dissipação no LM317 < 1 W em qualquer ponto de operação.
 
@@ -97,6 +100,7 @@ Componentes: U16 (AD9833), X1, filtro elíptico de 7ª ordem, U17 (AD5443), U18 
 - [ ] Offset somado antes do estágio de potência (±10 V), com o firmware limitando a soma do módulo do offset com a tensão de pico a 12,5 V.
 - [ ] Estabilidade do OPA552 com carga capacitiva (cabo): resistor de isolação e rede de compensação.
 - [ ] Onda quadrada pelo comparador (tempo de subida < 20 ns) e SYNC.
+- [ ] Avaliar o atenuador de −20 dB na saída para amplitudes < 2 Vpp (R6 do orçamento de ruído).
 - [ ] OUT-ISO: especificar T1 (2 VA, 1:1+1, só baixa tensão, enrolado sob encomenda: 12 V : 12 V + 12 V); verificar a saturação do núcleo em 40 Hz com ±10 V de pico e a corrente de magnetização frente ao limite do OPA552; impedir offset DC no primário (capacitor de bloqueio ou offset forçado a 0 V quando o OUT-ISO estiver em uso).
 
 **Porta de aceite:** faixa, amplitude, offset e THD conforme a seção 4.3 do CLAUDE.md; curto na saída sem dano.

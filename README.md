@@ -151,6 +151,7 @@ Entregáveis já disponíveis:
 - [x] Especificação técnica ([`CLAUDE.md`](CLAUDE.md))
 - [x] BOM estimada ([`bom/senoide-bom-estimada.xlsx`](bom/senoide-bom-estimada.xlsx))
 - [x] Sequência de projeto com portas de aceite ([`hardware/sequencia-de-projeto.md`](hardware/sequencia-de-projeto.md))
+- [x] Orçamentos de potência e de ruído e revisão de disponibilidade dos componentes ([`hardware/`](hardware/))
 - [x] Website com visão geral, manuais e catálogo de experimentos ([`website/`](website/))
 - [x] Modelos de plano de aula e guia de laboratório, e o par PA-01/GL-01
 - [ ] Esquemáticos (KiCad)

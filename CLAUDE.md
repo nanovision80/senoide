@@ -60,6 +60,7 @@ senoide/
 ├── tools/gerar_bom.py         ← gerador da BOM (fonte da verdade dos itens/preços)
 ├── hardware/
 │   ├── sequencia-de-projeto.md← sequência detalhada, checklists e critérios de aceite
+│   ├── orcamento-de-potencia.md, orcamento-de-ruido.md ← orçamentos da etapa 0
 │   ├── selecao-de-componentes.md ← política de compra e revisão de disponibilidade
 │   ├── placa-base/            ← projeto KiCad da placa principal (a criar na etapa 11)
 │   ├── portadores/            ← projeto KiCad dos portadores de componentes
@@ -87,13 +88,13 @@ senoide/
 ```
 Adaptador 24 V DC (SELV, externo)
    │
-[Proteção de entrada] PTC 2,5 A / ≥ 60 V · TVS SMBJ24A · diodo ideal LM74700 + MOSFET · chave liga/desliga
+[Proteção de entrada] PTC 2,5 A / ≥ 60 V · TVS SMBJ24A · choque de modo comum · diodo ideal LM74700 + MOSFET · chave liga/desliga
    │ 24 V          U2–U5: TPS54360 (60 V), sincronizados em ≈ 400 kHz
    ├─► Buck U2 ───────── +15,5 V ─► filtro π ─► LDO LT3045 ─► +12 V (400 mA)
    ├─► Inversor U3 ───── −15,5 V ─► filtro π ─► LDO LT3094 ─► −12 V (400 mA)
-   ├─► Buck U4 ────────── +6 V ──► LDO LDL1117 ─► limitador TPS2553 ─► +5 V (600 mA)
-   │                       └─► LDO LDL1117 ─► +3,3 V (MCU)
-   └─► Buck rastreador U5 (Vout+2,5 V) ─► LM317 + limitação ─► 0–15 V (0–200 mA)
+   ├─► Buck U4 ────────── +6 V ──► filtro π ─► LDO LDL1117 ─► limitador TPS2553 ─► +5 V (600 mA)
+   │                       └─► ferrite ─► LDO LDL1117 ─► +3,3 V (MCU)
+   └─► Buck rastreador U5 (Vout+2,5 V) ─► filtro π ─► LM317 + limitação ─► 0–15 V (0–200 mA)
              ±15,5 V (filtrado) ─► estágio de saída do gerador (OPA552)
 
 RP2040 ─ SPI ─► AD9833 ─► filtro elíptico 7ª ordem ─► MDAC AD5443 (amplitude)
@@ -116,7 +117,7 @@ Blocos fixos A–E com chaves DIP de falha sob a tampa
 |---|---|
 | Entrada | 24 V DC ±10 %, adaptador externo certificado SELV (ex.: Mean Well GST36B24) |
 | Corrente máxima de entrada | 1,42 A no pior caso com 21,6 V (ver [orçamento de potência](hardware/orcamento-de-potencia.md)) |
-| Proteção | PTC rearmável ≥ 60 V / Ihold 2,5 A (RXEF250), TVS 24 V / 600 W (SMBJ24A), diodo ideal contra inversão (LM74700 + MOSFET N) |
+| Proteção | PTC rearmável ≥ 60 V / Ihold 2,5 A (RXEF250), TVS 24 V / 600 W (SMBJ24A), choque de modo comum ≥ 1 mH, diodo ideal contra inversão (LM74700 + MOSFET N) |
 | Conector | DC jack 5,5 × 2,1 mm (centro positivo) |
 
 ### 4.2 Trilhos de alimentação
@@ -125,16 +126,17 @@ Blocos fixos A–E com chaves DIP de falha sob a tampa
 |---|---|---|---|---|---|
 | +12 V | +12,0 V ±1 % | 300 mA (ILIM 400 mA) | ILIM + PGOOD → LED | Buck → filtro π → LT3045 | < 1 mVpp (BW 20 MHz) |
 | −12 V | −12,0 V ±1 % | 300 mA (ILIM 400 mA) | ILIM + PGOOD → LED | Inversor → filtro π → LT3094 | < 1 mVpp |
-| +5 V | +5,0 V ±2 % | 500 mA (limite 600 mA) | Chave limitadora TPS2553 | Buck 6 V → LDO | < 5 mVpp |
+| +5 V | +5,0 V ±2 % | 500 mA (limite 600 mA) | Chave limitadora TPS2553 | Buck 6 V → filtro π → LDO | < 5 mVpp |
 | +3,3 V | interno (MCU) | — | — | LDO | — |
-| V_aj | 0–15 V | 0–200 mA, limite ajustável | Limitação de corrente | Buck rastreador → LM317 | < 2 mVpp |
+| V_aj | 0–15 V | 0–200 mA, limite ajustável | Limitação de corrente | Buck rastreador → filtro π → LM317 | < 2 mVpp |
 
 Requisitos adicionais:
 
 - **Curto-circuito** de qualquer trilho ao GND por tempo indeterminado, sem dano. O LED do trilho indica a sobrecarga.
 - **Sequenciamento**: ±12 V sobem juntos (soft-start comum), para evitar latch-up de amp-ops do aluno.
 - **Pré-reguladores** sincronizados na mesma frequência (≈ 400 kHz, spread-spectrum desativado para não modular o ruído na faixa de áudio), com fase intercalada.
-  - Os quatro são TPS54360.
+  - Os quatro são TPS54360. Com indutores de 33 µH, U2 e U3 ficam em PWM fixo mesmo em vazio, fora do Eco-mode.
+- **Ruído por ponto da cadeia** ([orçamento de ruído](hardware/orcamento-de-ruido.md)): ≤ 20 mVpp na saída de cada conversor e ≤ 0,2 mVpp na entrada de cada LDO, depois do filtro π.
 - **Leitura de V e I da fonte ajustável** no display, pelo ADC do RP2040 + INA180.
 
 ### 4.3 Gerador de funções
@@ -245,8 +247,8 @@ A ordem segue **dependências físicas e de risco**: primeiro o que alimenta e p
 | # | Etapa | Componentes principais | Porta de aceite |
 |---|---|---|---|
 | 0 | Requisitos e arquitetura | — | Orçamento de potência, orçamento de ruído e floorplan preliminar revisados |
-| 1 | Entrada de energia e proteção | J1, F1, D1, U1, Q1, SW1 | Inversão de polaridade e surto de 36 V sem dano (simulação + bancada) |
-| 2 | Pré-reguladores chaveados | U2–U5 (TPS54360), D12–D15, L1–L4, filtros π | Eficiência > 85 %, ripple pré-LDO < 20 mVpp, temperatura < 60 °C |
+| 1 | Entrada de energia e proteção | J1, F1, D1, L9, U1, Q1, SW1 | Inversão de polaridade e surto de 36 V sem dano (simulação + bancada) |
+| 2 | Pré-reguladores chaveados | U2–U5 (TPS54360), D12–D15, L1–L8, filtros π | Eficiência > 85 %; ripple ≤ 20 mVpp na saída do conversor e ≤ 0,2 mVpp na entrada do LDO; temperatura < 60 °C |
 | 3 | Pós-reguladores lineares e proteções | U6–U10, LEDs de status | Ripple < 1 mVpp; curto contínuo sem dano; sequenciamento ±12 V |
 | 4 | Fonte ajustável | U5, U11, Q2/Q7, U12, RV1/RV2 | 0–15 V; limite 0–200 mA; dissipação no LM317 < 1 W em qualquer ponto |
 | 5 | Núcleo digital | U13–U15, Y1, DISP1, ENC1, J2, J3 | Boot USB, SWD, display e encoder funcionando |
@@ -322,7 +324,7 @@ Resumo (gerado pela planilha):
 
 | Ensaio | Critério |
 |---|---|
-| Ruído dos trilhos ±12 V | < 1 mVpp, BW 20 MHz, ponta ×1 com mola de terra |
+| Ruído dos trilhos ±12 V | < 1 mVpp, BW 20 MHz, ponta ×1 com mola de terra; piso do osciloscópio ≤ 0,3 mVpp, medido no mesmo ponto ([método](hardware/orcamento-de-ruido.md#10-método-de-medição)) |
 | Curto em cada trilho | Indefinido, sem dano, LED de sobrecarga aceso, recuperação automática |
 | Inversão de polaridade de entrada | Sem dano |
 | Gerador | Faixa, amplitude, offset e THD conforme 4.3 |
@@ -365,8 +367,8 @@ Resumo (gerado pela planilha):
 |---|---|
 | Versão | v0.1.0, especificação inicial |
 | Etapa | 0, Requisitos e arquitetura |
-| Concluído | Especificação, BOM estimada, sequência de projeto, estrutura de documentação, website, modelos de PA/GL, PA-01/GL-01, orçamento de potência, revisão de disponibilidade dos componentes |
-| Próximo | Etapa 0: orçamento de ruído, planejamento de frequências, floorplan preliminar e stackup; depois, etapa 1 (esquemático de entrada) |
+| Concluído | Especificação, BOM estimada, sequência de projeto, estrutura de documentação, website, modelos de PA/GL, PA-01/GL-01, orçamento de potência, revisão de disponibilidade dos componentes, orçamento de ruído |
+| Próximo | Etapa 0: planejamento de frequências, floorplan preliminar e stackup; depois, etapa 1 (esquemático de entrada) |
 
 ---
 
