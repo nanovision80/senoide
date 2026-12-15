@@ -28,7 +28,7 @@ Este documento detalha **em que ordem** cada subsistema é projetado, **por quê
 - [x] Orçamento de potência por trilho (pior caso: todos os trilhos no limite + gerador a 200 mA): [`orcamento-de-potencia.md`](orcamento-de-potencia.md).
 - [x] Revisão de disponibilidade dos componentes (AliExpress/LCSC), com recomendável e substituto na BOM: [`selecao-de-componentes.md`](selecao-de-componentes.md).
 - [x] Orçamento de ruído: ripple admissível em cada ponto da cadeia (pré-reg. → filtro π → LDO): [`orcamento-de-ruido.md`](orcamento-de-ruido.md).
-- [ ] Planejamento de frequências: chaveamento ≈ 400 kHz, longe da faixa de interesse do DDS; verificar harmônicos versus filtro de reconstrução; decidir a origem do relógio de sincronismo (R8 do orçamento de ruído).
+- [x] Planejamento de frequências: chaveamento em 400 kHz, relógio de sincronismo, fases e harmônicas versus filtro de reconstrução: [`planejamento-de-frequencias.md`](planejamento-de-frequencias.md).
 - [ ] Floorplan preliminar: zona chaveada × zona analógica × matriz, com as regras da seção 9 do orçamento de ruído.
 - [ ] Definição do stackup de 4 camadas com o fabricante (impedância de 50 Ω).
 
@@ -49,11 +49,13 @@ Componentes: J1, F1 (PTC RXEF250, 2,5 A / ≥ 60 V), D1 (SMBJ24A), L9 (choque de
 
 ## Etapa 2: Pré-reguladores chaveados
 
-Componentes: U2 (buck +15,5 V), U3 (inversor −15,5 V), U4 (buck +6 V) e U5 (buck rastreador), todos TPS54360; D12–D15 (roda livre); L1–L4 (33 µH); filtros π (L5–L8, C_d).
+Componentes: U2 (buck +15,5 V), U3 (inversor −15,5 V), U4 (buck +6 V) e U5 (buck rastreador), todos TPS54360; D12–D15 (roda livre); L1–L4 (33 µH); filtros π (L5–L8, C_d); X2 (4 MHz) + U25 (74HC4017), relógio de sincronismo.
 
 - [ ] Confirmar indutores e capacitores (33 µH; 6 × 10 µF na saída do inversor) com a capacitância efetiva sob polarização.
 - [ ] Inversor: verificar que a tensão na chave (Vin + |Vout| ≈ 40 V) e a corrente de pico ficam dentro dos limites.
-- [ ] Sincronizar os conversores pelo RT/CLK e intercalar as fases; no inversor, acoplar o relógio por 10 pF (o GND do CI fica em −15,5 V).
+- [ ] Sincronizar os conversores pelo RT/CLK (RT = 243 kΩ) com o relógio de X2/U25: pulsos de 10 %, fases 0°/180°/72°/252° para U2/U3/U4/U5, acoplados por 10 pF C0G (no inversor, o GND do CI fica em −15,5 V).
+- [ ] Medir no pino RT/CLK: cruzar 0,5 V e 2,0 V sem sair de −0,3 V a 3,6 V; montar o grampo BAT54 só se o mínimo passar de −0,3 V.
+- [ ] Malhas: cruzamento ≤ 40 kHz nos bucks e ≤ 20 kHz no inversor (zero no semiplano direito ≈ 100 kHz); realimentação tirada antes do filtro π.
 - [ ] Filtro π pós-chaveado: atenuação ≥ 40 dB em 400 kHz (4,7 µH + 2 × 10 µF) e ressonância amortecida por eletrolítico de alumínio (pico ≤ 4 dB).
 - [ ] Medir o limiar do Eco-mode de U2 e U3 em vazio (devem ficar em PWM fixo); plano B: pré-carga ou LM76003.
 - [ ] Malha do buck rastreador: Vout = V_aj + 2,5 V, com resposta mais lenta que a do LM317.
@@ -87,6 +89,7 @@ Componentes: U13 (RP2040), U14 (flash), Y1, DISP1, ENC1, SW2–SW4, J2 (USB-C) +
 
 - [ ] Seguir o design de referência do RP2040 (desacoplamento, cristal, flash).
 - [ ] Barramentos: SPI para AD9833/AD5443/MCP4822, I²C para o OLED, ADC para V/I.
+- [ ] SPI com SCLK ≤ 5 MHz e 33 Ω em série junto ao RP2040; o display só é atualizado quando o conteúdo muda (planejamento de frequências, F7).
 - [ ] Isolar o retorno digital da zona analógica pelo floorplan (o plano de terra é único).
 
 **Porta de aceite:** boot por USB, gravação por SWD, display e encoder funcionando.
@@ -100,6 +103,9 @@ Componentes: U16 (AD9833), X1, filtro elíptico de 7ª ordem, U17 (AD5443), U18 
 - [ ] Offset somado antes do estágio de potência (±10 V), com o firmware limitando a soma do módulo do offset com a tensão de pico a 12,5 V.
 - [ ] Estabilidade do OPA552 com carga capacitiva (cabo): resistor de isolação e rede de compensação.
 - [ ] Onda quadrada pelo comparador (tempo de subida < 20 ns) e SYNC.
+- [ ] Triangular × filtro elíptico: desviar para um RC simples ou limitar a 200 kHz (F4 do planejamento de frequências).
+- [ ] Quadrada e pulso pelo comparador sobre a triangular; duty de 1 % só até ≈ 100 kHz (F5).
+- [ ] Informar no manual o tempo de subida da OUT (≈ 0,8 · Vpp / 24 V/µs); o exp. 09 usa o SYNC (F6).
 - [ ] Avaliar o atenuador de −20 dB na saída para amplitudes < 2 Vpp (R6 do orçamento de ruído).
 - [ ] OUT-ISO: especificar T1 (2 VA, 1:1+1, só baixa tensão, enrolado sob encomenda: 12 V : 12 V + 12 V); verificar a saturação do núcleo em 40 Hz com ±10 V de pico e a corrente de magnetização frente ao limite do OPA552; impedir offset DC no primário (capacitor de bloqueio ou offset forçado a 0 V quando o OUT-ISO estiver em uso).
 

@@ -1,6 +1,6 @@
 # Orçamento de ruído — Senoide SND-01
 
-Etapa 0 da [sequência de projeto](sequencia-de-projeto.md). Status: **proposto. R1–R3, R5 e R7 aplicados; R4, R6 e R8 pendentes (seção 11).**
+Etapa 0 da [sequência de projeto](sequencia-de-projeto.md). Status: **proposto. R1–R3, R5 e R7 aplicados; R8 resolvido no [planejamento de frequências](planejamento-de-frequencias.md); R4 e R6 pendentes (seção 11).**
 
 Este documento distribui o ruído admissível de cada trilho entre as fontes de ruído e fixa limites para cada ponto da cadeia: conversor → filtro π → LDO → trilho. A especificação normativa está no [`CLAUDE.md`](../CLAUDE.md). As cargas e as correntes vêm do [orçamento de potência](orcamento-de-potencia.md), e os componentes estão em [`selecao-de-componentes.md`](selecao-de-componentes.md).
 
@@ -257,7 +257,7 @@ O piso de ruído de osciloscópios de entrada, na escala mais sensível e com BW
 | R5 | Eco-mode | Com 47 µH, U2 operaria no limiar do Eco-mode em vazio | L1–L4 = 33 µH; verificar o limiar em bancada; plano B: pré-carga ou LM76003 (FPWM) | **Aplicado** (BOM) | Etapa 2 |
 | R6 | Ruído do gerador em pequena amplitude | ≈ 0,9 mVpp (c) de ruído próprio do OPA552, ou 5 % de um sinal de 20 mVpp | Atenuador de −20 dB depois do OPA552, ligado abaixo de 2 Vpp; muda a §4.3 do CLAUDE.md | Pendente | §4.3, etapa 6 |
 | R7 | Método de medição | O piso do osciloscópio tem a mesma ordem do limite | Método da seção 10 | **Aplicado** (CLAUDE.md §8) | Etapa 12 |
-| R8 | Relógio de sincronismo | Os pré-reguladores alimentam o RP2040, mas o sincronismo não pode depender do firmware; 400 kHz e harmônicas caem dentro da faixa do gerador (até 1 MHz) | Decidir no planejamento de frequências. Opções: PWM do RP2040 com retorno automático ao resistor RT, ou oscilador dedicado com divisor por 2 (fases 0°/180°) | Pendente | Planejamento de frequências |
+| R8 | Relógio de sincronismo | Os pré-reguladores alimentam o RP2040, mas o sincronismo não pode depender do firmware; 400 kHz e harmônicas caem dentro da faixa do gerador (até 1 MHz) | Oscilador de 4 MHz (X2) + 74HC4017 (U25), independente do firmware; U2 e U3 em oposição de fase ([planejamento de frequências](planejamento-de-frequencias.md), F2) | **Resolvido** | Etapa 2 |
 
 ---
 

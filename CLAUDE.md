@@ -61,6 +61,7 @@ senoide/
 ├── hardware/
 │   ├── sequencia-de-projeto.md← sequência detalhada, checklists e critérios de aceite
 │   ├── orcamento-de-potencia.md, orcamento-de-ruido.md ← orçamentos da etapa 0
+│   ├── planejamento-de-frequencias.md ← chaveamento, sincronismo, fases e harmônicas
 │   ├── selecao-de-componentes.md ← política de compra e revisão de disponibilidade
 │   ├── placa-base/            ← projeto KiCad da placa principal (a criar na etapa 11)
 │   ├── portadores/            ← projeto KiCad dos portadores de componentes
@@ -89,7 +90,7 @@ senoide/
 Adaptador 24 V DC (SELV, externo)
    │
 [Proteção de entrada] PTC 2,5 A / ≥ 60 V · TVS SMBJ24A · choque de modo comum · diodo ideal LM74700 + MOSFET · chave liga/desliga
-   │ 24 V          U2–U5: TPS54360 (60 V), sincronizados em ≈ 400 kHz
+   │ 24 V          U2–U5: TPS54360 (60 V), sincronizados em 400 kHz por X2 (4 MHz) + 74HC4017
    ├─► Buck U2 ───────── +15,5 V ─► filtro π ─► LDO LT3045 ─► +12 V (400 mA)
    ├─► Inversor U3 ───── −15,5 V ─► filtro π ─► LDO LT3094 ─► −12 V (400 mA)
    ├─► Buck U4 ────────── +6 V ──► filtro π ─► LDO LDL1117 ─► limitador TPS2553 ─► +5 V (600 mA)
@@ -136,6 +137,7 @@ Requisitos adicionais:
 - **Sequenciamento**: ±12 V sobem juntos (soft-start comum), para evitar latch-up de amp-ops do aluno.
 - **Pré-reguladores** sincronizados na mesma frequência (≈ 400 kHz, spread-spectrum desativado para não modular o ruído na faixa de áudio), com fase intercalada.
   - Os quatro são TPS54360. Com indutores de 33 µH, U2 e U3 ficam em PWM fixo mesmo em vazio, fora do Eco-mode.
+  - O relógio de sincronismo é próprio e não depende do firmware: oscilador de 4 MHz + contador 74HC4017, com U2 e U3 em oposição de fase ([planejamento de frequências](hardware/planejamento-de-frequencias.md)).
 - **Ruído por ponto da cadeia** ([orçamento de ruído](hardware/orcamento-de-ruido.md)): ≤ 20 mVpp na saída de cada conversor e ≤ 0,2 mVpp na entrada de cada LDO, depois do filtro π.
 - **Leitura de V e I da fonte ajustável** no display, pelo ADC do RP2040 + INA180.
 
@@ -248,7 +250,7 @@ A ordem segue **dependências físicas e de risco**: primeiro o que alimenta e p
 |---|---|---|---|
 | 0 | Requisitos e arquitetura | — | Orçamento de potência, orçamento de ruído e floorplan preliminar revisados |
 | 1 | Entrada de energia e proteção | J1, F1, D1, L9, U1, Q1, SW1 | Inversão de polaridade e surto de 36 V sem dano (simulação + bancada) |
-| 2 | Pré-reguladores chaveados | U2–U5 (TPS54360), D12–D15, L1–L8, filtros π | Eficiência > 85 %; ripple ≤ 20 mVpp na saída do conversor e ≤ 0,2 mVpp na entrada do LDO; temperatura < 60 °C |
+| 2 | Pré-reguladores chaveados | U2–U5 (TPS54360), D12–D15, L1–L8, filtros π, X2 + U25 (sincronismo) | Eficiência > 85 %; ripple ≤ 20 mVpp na saída do conversor e ≤ 0,2 mVpp na entrada do LDO; temperatura < 60 °C |
 | 3 | Pós-reguladores lineares e proteções | U6–U10, LEDs de status | Ripple < 1 mVpp; curto contínuo sem dano; sequenciamento ±12 V |
 | 4 | Fonte ajustável | U5, U11, Q2/Q7, U12, RV1/RV2 | 0–15 V; limite 0–200 mA; dissipação no LM317 < 1 W em qualquer ponto |
 | 5 | Núcleo digital | U13–U15, Y1, DISP1, ENC1, J2, J3 | Boot USB, SWD, display e encoder funcionando |
@@ -267,7 +269,7 @@ A ordem segue **dependências físicas e de risco**: primeiro o que alimenta e p
 ## 7. Lista de materiais (BOM estimada)
 
 - **Arquivo**: [`bom/senoide-bom-estimada.xlsx`](bom/senoide-bom-estimada.xlsx).
-  - Abas: **Resumo** (custo por subsistema, total por bancada e por lote), **BOM** (89 linhas), **Portadores** (kit de 70 portadores) e **Premissas** (lote, contingência, custos-base, legenda de compatibilidade).
+  - Abas: **Resumo** (custo por subsistema, total por bancada e por lote), **BOM** (91 linhas), **Portadores** (kit de 70 portadores) e **Premissas** (lote, contingência, custos-base, legenda de compatibilidade).
   - Cada item tem **recomendável** (fabricante e PN da especificação), **substituto** e **compatibilidade** (pino a pino, outro footprint, outro circuito, equivalente). O preço é o do recomendável.
 - **Política de compra e revisão de disponibilidade**: [`hardware/selecao-de-componentes.md`](hardware/selecao-de-componentes.md).
 - **Gerador**: `python3 tools/gerar_bom.py`. Requer `openpyxl`; os totais são fórmulas.
@@ -278,7 +280,7 @@ Resumo (gerado pela planilha):
 | Subsistema | Custo/bancada (R$) |
 |---|---:|
 | 01 Entrada de energia | 35,00 |
-| 02 Pré-reguladores chaveados | 119,20 |
+| 02 Pré-reguladores chaveados | 125,70 |
 | 03 Pós-reguladores lineares | 111,10 |
 | 04 Fonte ajustável | 28,90 |
 | 05 Núcleo digital | 56,40 |
@@ -291,9 +293,9 @@ Resumo (gerado pela planilha):
 | 12 Portadores de componentes | 299,30 |
 | 13 Acessórios e cabos | 317,00 |
 | 14 Mecânica | 264,00 |
-| **Total por bancada** | **2.577,60** |
-| **Com contingência de 10 %** | **2.835,36** |
-| **Lote de 20 com contingência** | **56.707,20** |
+| **Total por bancada** | **2.584,10** |
+| **Com contingência de 10 %** | **2.842,51** |
+| **Lote de 20 com contingência** | **56.850,20** |
 
 > A proposta inicial estimava ≈ R$ 1.700 por bancada. O detalhamento da BOM elevou o valor, sobretudo por causa dos 340 soquetes de 2 mm da matriz, da fabricação e montagem da PCB grande e dos acessórios.
 >
@@ -367,8 +369,8 @@ Resumo (gerado pela planilha):
 |---|---|
 | Versão | v0.1.0, especificação inicial |
 | Etapa | 0, Requisitos e arquitetura |
-| Concluído | Especificação, BOM estimada, sequência de projeto, estrutura de documentação, website, modelos de PA/GL, PA-01/GL-01, orçamento de potência, revisão de disponibilidade dos componentes, orçamento de ruído |
-| Próximo | Etapa 0: planejamento de frequências, floorplan preliminar e stackup; depois, etapa 1 (esquemático de entrada) |
+| Concluído | Especificação, BOM estimada, sequência de projeto, estrutura de documentação, website, modelos de PA/GL, PA-01/GL-01, orçamento de potência, revisão de disponibilidade dos componentes, orçamento de ruído, planejamento de frequências |
+| Próximo | Etapa 0: floorplan preliminar e stackup; depois, etapa 1 (esquemático de entrada) |
 
 ---
 

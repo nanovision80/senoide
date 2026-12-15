@@ -151,7 +151,7 @@ Entregáveis já disponíveis:
 - [x] Especificação técnica ([`CLAUDE.md`](CLAUDE.md))
 - [x] BOM estimada ([`bom/senoide-bom-estimada.xlsx`](bom/senoide-bom-estimada.xlsx))
 - [x] Sequência de projeto com portas de aceite ([`hardware/sequencia-de-projeto.md`](hardware/sequencia-de-projeto.md))
-- [x] Orçamentos de potência e de ruído e revisão de disponibilidade dos componentes ([`hardware/`](hardware/))
+- [x] Orçamentos de potência e de ruído, planejamento de frequências e revisão de disponibilidade dos componentes ([`hardware/`](hardware/))
 - [x] Website com visão geral, manuais e catálogo de experimentos ([`website/`](website/))
 - [x] Modelos de plano de aula e guia de laboratório, e o par PA-01/GL-01
 - [ ] Esquemáticos (KiCad)
@@ -165,9 +165,9 @@ Valores da [BOM estimada](bom/senoide-bom-estimada.xlsx) (R$, dez/2026, lote de 
 
 | | R$ |
 |---|---:|
-| Por bancada | 2.577,60 |
-| Por bancada + 10 % de contingência | 2.835,36 |
-| Lote de 20 bancadas (com contingência) | 56.707,20 |
+| Por bancada | 2.584,10 |
+| Por bancada + 10 % de contingência | 2.842,51 |
+| Lote de 20 bancadas (com contingência) | 56.850,20 |
 
 Para regenerar a planilha: `python3 tools/gerar_bom.py` (requer `openpyxl`).
 
