@@ -74,7 +74,7 @@ A **Senoide SND-01** é uma bancada didática que reúne numa única placa tudo 
 |---|---|
 | Entrada | 24 V DC SELV, PTC 2,5 A, TVS, proteção contra inversão (diodo ideal) |
 | Fonte simétrica | ±12 V / 300 mA, ripple < 1 mVpp, limite de corrente + LED de sobrecarga |
-| Fonte lógica | +5 V / 500 mA com eFuse |
+| Fonte lógica | +5 V / 500 mA com limitação de corrente |
 | Fonte ajustável | 0–15 V / 0–200 mA (limite ajustável), V e I no display |
 | Gerador | Senoidal, triangular, quadrada, pulso · 0,1 Hz–1 MHz · 0–20 Vpp (≤ 100 kHz) · offset ±10 V · 50 Ω / 0 Ω / OUT-PWR 200 mA · OUT-ISO isolado (A, CT, B) · SYNC |
 | Medição | 4 BNC (CH1–CH4), 40 TP + 20 TPG, calibrador 1 kHz / 1,000 Vpp |
@@ -94,7 +94,7 @@ Adaptador 24 V DC (SELV)
    │
    ├─► Buck ──────► filtro π ─► LT3045 ─► +12 V
    ├─► Inversor ──► filtro π ─► LT3094 ─► −12 V
-   ├─► Buck 6 V ──► LDO + eFuse ───────► +5 V / +3,3 V
+   ├─► Buck 6 V ──► LDO + limitador ───► +5 V / +3,3 V
    └─► Buck rastreador ─► LM317 ───────► 0–15 V ajustável
                                           │
  RP2040 ─► AD9833 ─► filtro ─► MDAC ─► offset ─► OPA552 ─► OUT / OUT-PWR / OUT-ISO / SYNC
@@ -164,9 +164,9 @@ Valores da [BOM estimada](bom/senoide-bom-estimada.xlsx) (R$, dez/2026, lote de 
 
 | | R$ |
 |---|---:|
-| Por bancada | 2.553,40 |
-| Por bancada + 10 % de contingência | 2.808,74 |
-| Lote de 20 bancadas (com contingência) | 56.174,80 |
+| Por bancada | 2.577,60 |
+| Por bancada + 10 % de contingência | 2.835,36 |
+| Lote de 20 bancadas (com contingência) | 56.707,20 |
 
 Para regenerar a planilha: `python3 tools/gerar_bom.py` (requer `openpyxl`).
 

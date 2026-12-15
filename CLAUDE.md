@@ -21,6 +21,10 @@ Este arquivo é a **fonte única das especificações** do projeto. Se uma decis
 5. **Status.** Ao concluir uma etapa da [sequência de projeto](#6-sequência-de-projeto-dos-componentes-eletrônicos), atualize a tabela de status no `README.md`, no `website/index.html` e na seção 10 deste arquivo.
 6. **BOM.** A BOM é gerada por `tools/gerar_bom.py`. Para mudar itens ou preços, **edite o script e rode-o novamente**; não edite o `.xlsx` à mão, ou a próxima geração apaga a mudança.
 7. **Website não é publicado automaticamente.** O site em `website/` é desenvolvido no repositório, e o autor decide depois onde publicá-lo. **Não** configure GitHub Pages, workflows de deploy ou qualquer outra hospedagem sem pedido explícito.
+8. **Componentes.** Prefira peças fáceis de comprar no AliExpress e no LCSC (que abastece a montagem SMT da JLCPCB).
+   - Cada item da BOM tem um **recomendável** (o da especificação) e um **substituto**, com a compatibilidade entre os dois.
+   - Peças analógicas críticas (LT3045, LT3094, AD9833, AD5443, OPA552) têm falsificações no AliExpress: compre no LCSC ou em distribuidor, ou teste o lote.
+   - Política completa: [`hardware/selecao-de-componentes.md`](hardware/selecao-de-componentes.md).
 
 ---
 
@@ -56,6 +60,7 @@ senoide/
 ├── tools/gerar_bom.py         ← gerador da BOM (fonte da verdade dos itens/preços)
 ├── hardware/
 │   ├── sequencia-de-projeto.md← sequência detalhada, checklists e critérios de aceite
+│   ├── selecao-de-componentes.md ← política de compra e revisão de disponibilidade
 │   ├── placa-base/            ← projeto KiCad da placa principal (a criar na etapa 11)
 │   ├── portadores/            ← projeto KiCad dos portadores de componentes
 │   └── mecanica/              ← moldura, tampa, organizador (DXF/STEP)
@@ -82,12 +87,12 @@ senoide/
 ```
 Adaptador 24 V DC (SELV, externo)
    │
-[Proteção de entrada] PTC 2,5 A / 60 V · TVS SMBJ24A · diodo ideal LM74700 + MOSFET · chave liga/desliga
-   │ 24 V
+[Proteção de entrada] PTC 2,5 A / ≥ 60 V · TVS SMBJ24A · diodo ideal LM74700 + MOSFET · chave liga/desliga
+   │ 24 V          U2–U5: TPS54360 (60 V), sincronizados em ≈ 400 kHz
    ├─► Buck U2 ───────── +15,5 V ─► filtro π ─► LDO LT3045 ─► +12 V (400 mA)
    ├─► Inversor U3 ───── −15,5 V ─► filtro π ─► LDO LT3094 ─► −12 V (400 mA)
-   ├─► Buck U4 ────────── +6 V ──► LDO AP7361C ─► eFuse TPS2596 ─► +5 V (600 mA)
-   │                                └─► LDO AP2112K ─► +3,3 V (MCU)
+   ├─► Buck U4 ────────── +6 V ──► LDO LDL1117 ─► limitador TPS2553 ─► +5 V (600 mA)
+   │                       └─► LDO LDL1117 ─► +3,3 V (MCU)
    └─► Buck rastreador U5 (Vout+2,5 V) ─► LM317 + limitação ─► 0–15 V (0–200 mA)
              ±15,5 V (filtrado) ─► estágio de saída do gerador (OPA552)
 
@@ -111,7 +116,7 @@ Blocos fixos A–E com chaves DIP de falha sob a tampa
 |---|---|
 | Entrada | 24 V DC ±10 %, adaptador externo certificado SELV (ex.: Mean Well GST36B24) |
 | Corrente máxima de entrada | 1,42 A no pior caso com 21,6 V (ver [orçamento de potência](hardware/orcamento-de-potencia.md)) |
-| Proteção | PTC rearmável 60 V / Ihold 2,5 A (MF-RX250), TVS 24 V / 600 W (SMBJ24A), diodo ideal contra inversão (LM74700 + MOSFET N) |
+| Proteção | PTC rearmável ≥ 60 V / Ihold 2,5 A (RXEF250), TVS 24 V / 600 W (SMBJ24A), diodo ideal contra inversão (LM74700 + MOSFET N) |
 | Conector | DC jack 5,5 × 2,1 mm (centro positivo) |
 
 ### 4.2 Trilhos de alimentação
@@ -120,7 +125,7 @@ Blocos fixos A–E com chaves DIP de falha sob a tampa
 |---|---|---|---|---|---|
 | +12 V | +12,0 V ±1 % | 300 mA (ILIM 400 mA) | ILIM + PGOOD → LED | Buck → filtro π → LT3045 | < 1 mVpp (BW 20 MHz) |
 | −12 V | −12,0 V ±1 % | 300 mA (ILIM 400 mA) | ILIM + PGOOD → LED | Inversor → filtro π → LT3094 | < 1 mVpp |
-| +5 V | +5,0 V ±2 % | 500 mA (eFuse 600 mA) | eFuse TPS2596 | Buck 6 V → LDO | < 5 mVpp |
+| +5 V | +5,0 V ±2 % | 500 mA (limite 600 mA) | Chave limitadora TPS2553 | Buck 6 V → LDO | < 5 mVpp |
 | +3,3 V | interno (MCU) | — | — | LDO | — |
 | V_aj | 0–15 V | 0–200 mA, limite ajustável | Limitação de corrente | Buck rastreador → LM317 | < 2 mVpp |
 
@@ -129,6 +134,7 @@ Requisitos adicionais:
 - **Curto-circuito** de qualquer trilho ao GND por tempo indeterminado, sem dano. O LED do trilho indica a sobrecarga.
 - **Sequenciamento**: ±12 V sobem juntos (soft-start comum), para evitar latch-up de amp-ops do aluno.
 - **Pré-reguladores** sincronizados na mesma frequência (≈ 400 kHz, spread-spectrum desativado para não modular o ruído na faixa de áudio), com fase intercalada.
+  - Os quatro são TPS54360.
 - **Leitura de V e I da fonte ajustável** no display, pelo ADC do RP2040 + INA180.
 
 ### 4.3 Gerador de funções
@@ -145,7 +151,7 @@ Requisitos adicionais:
 | Interface | OLED 1,3" 128×64, encoder rotativo com chave, 3 teclas (forma, faixa, saída on/off) |
 | Funções extras | Varredura linear/log de frequência (para Bode no osciloscópio), modo "dica" com sugestão de V/div e s/div |
 
-**OUT-ISO.** A saída do gerador é referenciada ao GND. Uma ponte retificadora ou um retificador de onda completa com derivação central exigem fonte **flutuante**; sem ela, um diodo da ponte fica em curto. Por isso, o OUT-PWR aciona o transformador de isolação **T1** (1:1+1, derivação central, 2 VA, 50/60 Hz), cujo secundário sai em 3 soquetes (A, CT, B). Com ±10 V de pico no primário, o núcleo trabalha abaixo do fluxo nominal. Use o OUT-ISO apenas entre 40 Hz e 400 Hz.
+**OUT-ISO.** A saída do gerador é referenciada ao GND. Uma ponte retificadora ou um retificador de onda completa com derivação central exigem fonte **flutuante**; sem ela, um diodo da ponte fica em curto. Por isso, o OUT-PWR aciona o transformador de isolação **T1** (1:1+1, derivação central, 2 VA, 50/60 Hz), cujo secundário sai em 3 soquetes (A, CT, B). T1 tem só enrolamentos de baixa tensão e é enrolado sob encomenda: um transformador de rede ligado ao contrário deixaria tensão perigosa no enrolamento de 127/220 V. Com ±10 V de pico no primário, o núcleo trabalha abaixo do fluxo nominal. Use o OUT-ISO apenas entre 40 Hz e 400 Hz.
 
 Conta de dimensionamento do estágio de saída: com 20 Vpp a 100 kHz, SR = 2π·f·Vp = 2π·100 kHz·10 V ≈ 6,3 V/µs. O OPA552 (24 V/µs) dá folga de cerca de 4×.
 
@@ -153,7 +159,7 @@ Conta de dimensionamento do estágio de saída: com 20 Vpp a 100 kHz, SR = 2π·
 
 - **4 BNC (CH1–CH4)**, roteáveis por jumpers para qualquer nó da matriz ou bloco fixo.
 - **40 test points de sinal (TP)** em laço e **20 test points de terra (TPG)** a ≤ 5 mm de um TP, para usar a mola de terra da ponta.
-- **Calibrador**: onda quadrada de 1 kHz e 1,000 Vpp ±0,5 % (buffer + divisor 0,1 %), para compensar a ponta ×10.
+- **Calibrador**: onda quadrada de 1 kHz e 1,000 Vpp ±0,5 % (buffer alimentado por referência de 2,5 V / 0,1 % + divisor 0,1 %), para compensar a ponta ×10.
 - **ESD**: diodos PESD15VL1BA em todos os BNCs e soquetes de sinal expostos; ±8 kV contato (IEC 61000-4-2).
 
 ### 4.5 Matriz de montagem
@@ -240,12 +246,12 @@ A ordem segue **dependências físicas e de risco**: primeiro o que alimenta e p
 |---|---|---|---|
 | 0 | Requisitos e arquitetura | — | Orçamento de potência, orçamento de ruído e floorplan preliminar revisados |
 | 1 | Entrada de energia e proteção | J1, F1, D1, U1, Q1, SW1 | Inversão de polaridade e surto de 36 V sem dano (simulação + bancada) |
-| 2 | Pré-reguladores chaveados | U2, U3, U4, U5, L1–L4, filtros π | Eficiência > 85 %, ripple pré-LDO < 20 mVpp, temperatura < 60 °C |
+| 2 | Pré-reguladores chaveados | U2–U5 (TPS54360), D12–D15, L1–L4, filtros π | Eficiência > 85 %, ripple pré-LDO < 20 mVpp, temperatura < 60 °C |
 | 3 | Pós-reguladores lineares e proteções | U6–U10, LEDs de status | Ripple < 1 mVpp; curto contínuo sem dano; sequenciamento ±12 V |
 | 4 | Fonte ajustável | U5, U11, Q2/Q7, U12, RV1/RV2 | 0–15 V; limite 0–200 mA; dissipação no LM317 < 1 W em qualquer ponto |
 | 5 | Núcleo digital | U13–U15, Y1, DISP1, ENC1, J2, J3 | Boot USB, SWD, display e encoder funcionando |
 | 6 | Gerador DDS | U16–U22, X1, filtro de reconstrução, J4–J6, T1, J11 | Faixa, amplitude, offset e THD conforme 4.3; curto na saída sem dano |
-| 7 | Rede de medição | J7–J10, TP/TPG, D2–D11, U23 | Calibrador 1,000 Vpp ±0,5 %; ESD ±8 kV |
+| 7 | Rede de medição | J7–J10, TP/TPG, D2–D11, U23, U24 | Calibrador 1,000 Vpp ±0,5 %; ESD ±8 kV |
 | 8 | Matriz de montagem | Soquetes de nós e trilhos | Resistência de contato < 10 mΩ; continuidade de todos os nós |
 | 9 | Blocos fixos A–E | Circuitos + DIPs | Cada falha produz a assinatura esperada no osciloscópio |
 | 10 | Portadores | PCBs de portador, pinos | Encaixe/retirada sem ferramenta; 5.000 ciclos |
@@ -259,7 +265,9 @@ A ordem segue **dependências físicas e de risco**: primeiro o que alimenta e p
 ## 7. Lista de materiais (BOM estimada)
 
 - **Arquivo**: [`bom/senoide-bom-estimada.xlsx`](bom/senoide-bom-estimada.xlsx).
-  - Abas: **Resumo** (custo por subsistema, total por bancada e por lote), **BOM** (85 linhas), **Portadores** (kit de 70 portadores) e **Premissas** (lote, contingência, custos-base).
+  - Abas: **Resumo** (custo por subsistema, total por bancada e por lote), **BOM** (89 linhas), **Portadores** (kit de 70 portadores) e **Premissas** (lote, contingência, custos-base, legenda de compatibilidade).
+  - Cada item tem **recomendável** (fabricante e PN da especificação), **substituto** e **compatibilidade** (pino a pino, outro footprint, outro circuito, equivalente). O preço é o do recomendável.
+- **Política de compra e revisão de disponibilidade**: [`hardware/selecao-de-componentes.md`](hardware/selecao-de-componentes.md).
 - **Gerador**: `python3 tools/gerar_bom.py`. Requer `openpyxl`; os totais são fórmulas.
 - **Base de preços**: estimativas em R$, dez/2026, lote de 20 unidades. **Nenhum item foi cotado ainda**; todos os itens estão com status "Estimado".
 
@@ -267,13 +275,13 @@ Resumo (gerado pela planilha):
 
 | Subsistema | Custo/bancada (R$) |
 |---|---:|
-| 01 Entrada de energia | 29,00 |
-| 02 Pré-reguladores chaveados | 100,80 |
-| 03 Pós-reguladores lineares | 114,30 |
+| 01 Entrada de energia | 35,00 |
+| 02 Pré-reguladores chaveados | 119,20 |
+| 03 Pós-reguladores lineares | 111,10 |
 | 04 Fonte ajustável | 28,90 |
 | 05 Núcleo digital | 56,40 |
 | 06 Gerador DDS | 265,00 |
-| 07 Medição e proteção | 143,80 |
+| 07 Medição e proteção | 146,80 |
 | 08 Matriz de montagem | 360,00 |
 | 09 Blocos fixos com falhas | 46,50 |
 | 10 Passivos gerais | 28,40 |
@@ -281,9 +289,9 @@ Resumo (gerado pela planilha):
 | 12 Portadores de componentes | 299,30 |
 | 13 Acessórios e cabos | 317,00 |
 | 14 Mecânica | 264,00 |
-| **Total por bancada** | **2.553,40** |
-| **Com contingência de 10 %** | **2.808,74** |
-| **Lote de 20 com contingência** | **56.174,80** |
+| **Total por bancada** | **2.577,60** |
+| **Com contingência de 10 %** | **2.835,36** |
+| **Lote de 20 com contingência** | **56.707,20** |
 
 > A proposta inicial estimava ≈ R$ 1.700 por bancada. O detalhamento da BOM elevou o valor, sobretudo por causa dos 340 soquetes de 2 mm da matriz, da fabricação e montagem da PCB grande e dos acessórios.
 >
@@ -357,8 +365,8 @@ Resumo (gerado pela planilha):
 |---|---|
 | Versão | v0.1.0, especificação inicial |
 | Etapa | 0, Requisitos e arquitetura |
-| Concluído | Especificação, BOM estimada, sequência de projeto, estrutura de documentação, website, modelos de PA/GL, PA-01/GL-01 |
-| Próximo | Etapa 0: orçamento de potência e de ruído detalhados; início da etapa 1 (esquemático de entrada) |
+| Concluído | Especificação, BOM estimada, sequência de projeto, estrutura de documentação, website, modelos de PA/GL, PA-01/GL-01, orçamento de potência, revisão de disponibilidade dos componentes |
+| Próximo | Etapa 0: orçamento de ruído, planejamento de frequências, floorplan preliminar e stackup; depois, etapa 1 (esquemático de entrada) |
 
 ---
 

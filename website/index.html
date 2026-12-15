@@ -73,7 +73,7 @@
    │
    ├─► Buck ──────► filtro π ─► LT3045 ─► +12 V
    ├─► Inversor ──► filtro π ─► LT3094 ─► −12 V
-   ├─► Buck 6 V ──► LDO + eFuse ───────► +5 V / +3,3 V
+   ├─► Buck 6 V ──► LDO + limitador ───► +5 V / +3,3 V
    └─► Buck rastreador ─► LM317 ───────► 0–15 V ajustável
 
  RP2040 ─► AD9833 ─► filtro ─► MDAC ─► offset ─► OPA552 ─► OUT / OUT-PWR / OUT-ISO / SYNC
@@ -92,7 +92,7 @@
             <tbody>
               <tr><td>Entrada</td><td>24 V DC SELV, PTC 2,5 A, TVS, proteção contra inversão</td></tr>
               <tr><td>Fonte simétrica</td><td>±12 V / 300 mA, ripple &lt; 1 mVpp, limite + LED de sobrecarga</td></tr>
-              <tr><td>Fonte lógica</td><td>+5 V / 500 mA com eFuse</td></tr>
+              <tr><td>Fonte lógica</td><td>+5 V / 500 mA com limitação de corrente</td></tr>
               <tr><td>Fonte ajustável</td><td>0–15 V / 0–200 mA, V e I no display</td></tr>
               <tr><td>Gerador</td><td>Senoidal, triangular, quadrada, pulso · 0,1 Hz–1 MHz · 0–20 Vpp (≤ 100 kHz) · offset ±10 V · 50 Ω / 0 Ω / OUT-PWR 200 mA · OUT-ISO isolado · SYNC</td></tr>
               <tr><td>Medição</td><td>4 BNC, 40 TP + 20 TPG, calibrador 1 kHz / 1,000 Vpp</td></tr>
@@ -123,7 +123,7 @@
           </table>
         </div>
         <div class="callout">
-          <strong>Custo estimado:</strong> R$ 2.553 por bancada (R$ 2.809 com 10 % de contingência), lote de 20 unidades.
+          <strong>Custo estimado:</strong> R$ 2.578 por bancada (R$ 2.835 com 10 % de contingência), lote de 20 unidades.
           Veja a <a href="https://github.com/nanovision80/senoide/raw/main/bom/senoide-bom-estimada.xlsx">BOM estimada (.xlsx)</a>.
         </div>
       </div>

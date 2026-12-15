@@ -26,6 +26,7 @@ Este documento detalha **em que ordem** cada subsistema é projetado, **por quê
 ## Etapa 0: Requisitos e arquitetura
 
 - [x] Orçamento de potência por trilho (pior caso: todos os trilhos no limite + gerador a 200 mA): [`orcamento-de-potencia.md`](orcamento-de-potencia.md).
+- [x] Revisão de disponibilidade dos componentes (AliExpress/LCSC), com recomendável e substituto na BOM: [`selecao-de-componentes.md`](selecao-de-componentes.md).
 - [ ] Orçamento de ruído: ripple admissível em cada ponto da cadeia (pré-reg. → filtro π → LDO).
 - [ ] Planejamento de frequências: chaveamento ≈ 400 kHz, longe da faixa de interesse do DDS; verificar harmônicos versus filtro de reconstrução.
 - [ ] Floorplan preliminar: zona chaveada × zona analógica × matriz.
@@ -35,7 +36,7 @@ Este documento detalha **em que ordem** cada subsistema é projetado, **por quê
 
 ## Etapa 1: Entrada de energia e proteção
 
-Componentes: J1, F1 (PTC MF-RX250, 2,5 A / 60 V), D1 (SMBJ24A), U1 (LM74700) + Q1, SW1, LED1.
+Componentes: J1, F1 (PTC RXEF250, 2,5 A / ≥ 60 V), D1 (SMBJ24A), U1 (LM74700) + Q1, SW1, LED1.
 
 - [ ] Dimensionar o PTC para a corrente de pico de partida (inrush dos capacitores de entrada).
 - [ ] Verificar que a TVS grampeia abaixo do máximo absoluto dos buck (60 V), contando os 15,5 V somados na chave do inversor U3, e acima de 26,4 V (24 V + 10 %).
@@ -47,7 +48,7 @@ Componentes: J1, F1 (PTC MF-RX250, 2,5 A / 60 V), D1 (SMBJ24A), U1 (LM74700) + Q
 
 ## Etapa 2: Pré-reguladores chaveados
 
-Componentes: U2 (buck +15,5 V), U3 (inversor −15,5 V), U4 (buck +6 V), U5 (buck rastreador), L1–L4, filtros π.
+Componentes: U2 (buck +15,5 V), U3 (inversor −15,5 V), U4 (buck +6 V) e U5 (buck rastreador), todos TPS54360; D12–D15 (roda livre); L1–L4, filtros π.
 
 - [ ] Calcular indutores e capacitores (ripple de corrente de 30–40 %).
 - [ ] Inversor: verificar que a tensão na chave (Vin + |Vout| ≈ 40 V) e a corrente de pico ficam dentro dos limites.
@@ -59,7 +60,7 @@ Componentes: U2 (buck +15,5 V), U3 (inversor −15,5 V), U4 (buck +6 V), U5 (buc
 
 ## Etapa 3: Pós-reguladores lineares e proteções
 
-Componentes: U6 (LT3045), U7 (LT3094), U8 (+5 V), U9 (eFuse), U10 (+3,3 V), LED2–LED5, Q3–Q6.
+Componentes: U6 (LT3045), U7 (LT3094), U8 (LDL1117, +5 V), U9 (TPS2553, limitador do +5 V), U10 (LDL1117, +3,3 V), LED2–LED5, Q3–Q6.
 
 - [ ] Ajustar ILIM para 400 mA e usar PGOOD para o LED de sobrecarga.
 - [ ] Soft-start comum para ±12 V (sequenciamento simétrico).
@@ -96,17 +97,17 @@ Componentes: U16 (AD9833), X1, filtro elíptico de 7ª ordem, U17 (AD5443), U18 
 - [ ] Offset somado antes do estágio de potência (±10 V), com o firmware limitando a soma do módulo do offset com a tensão de pico a 12,5 V.
 - [ ] Estabilidade do OPA552 com carga capacitiva (cabo): resistor de isolação e rede de compensação.
 - [ ] Onda quadrada pelo comparador (tempo de subida < 20 ns) e SYNC.
-- [ ] OUT-ISO: escolher T1 (2 VA, 1:1+1); verificar a saturação do núcleo em 40 Hz com ±10 V de pico e a corrente de magnetização frente ao limite do OPA552; impedir offset DC no primário (capacitor de bloqueio ou offset forçado a 0 V quando o OUT-ISO estiver em uso).
+- [ ] OUT-ISO: especificar T1 (2 VA, 1:1+1, só baixa tensão, enrolado sob encomenda: 12 V : 12 V + 12 V); verificar a saturação do núcleo em 40 Hz com ±10 V de pico e a corrente de magnetização frente ao limite do OPA552; impedir offset DC no primário (capacitor de bloqueio ou offset forçado a 0 V quando o OUT-ISO estiver em uso).
 
 **Porta de aceite:** faixa, amplitude, offset e THD conforme a seção 4.3 do CLAUDE.md; curto na saída sem dano.
 
 ## Etapa 7: Rede de medição
 
-Componentes: J7–J10, TP1–TP40, TPG1–TPG20, D2–D11, U23, divisor de precisão.
+Componentes: J7–J10, TP1–TP40, TPG1–TPG20, D2–D11, U23, U24 (referência de 2,5 V), divisor de precisão.
 
 - [ ] Cada TP com um TPG a ≤ 5 mm.
 - [ ] Roteamento dos BNCs por jumpers com o mínimo de comprimento de trilha.
-- [ ] Calibrador: 1 kHz por PWM, buffer e divisor de 0,1 % para 1,000 Vpp.
+- [ ] Calibrador: 1 kHz por PWM, buffer alimentado pela referência U24 (2,5 V, 0,1 %) e divisor de 0,1 % para 1,000 Vpp; incluir a resistência de saída do buffer no erro.
 
 **Porta de aceite:** calibrador em 1,000 Vpp ±0,5 %; ESD de ±8 kV em contato sem falha.
 

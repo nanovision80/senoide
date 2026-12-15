@@ -5,7 +5,7 @@
 | Aba | Conteúdo |
 |---|---|
 | Resumo | Custo por subsistema, total por bancada, contingência e custo do lote |
-| BOM | 85 linhas: referência, descrição, fabricante, part number, quantidade, preço e status |
+| BOM | 89 linhas: referência, descrição, recomendável (fabricante e part number), substituto, compatibilidade, quantidade, preço e status |
 | Portadores | Kit de 70 portadores de componentes por bancada |
 | Premissas | Tamanho do lote, contingência e custos-base dos portadores |
 

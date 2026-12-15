@@ -1,6 +1,6 @@
 # Orçamento de potência — Senoide SND-01
 
-Etapa 0 da [sequência de projeto](sequencia-de-projeto.md). Status: **revisado; P1, P3, P8 e P10 aprovados e aplicados à especificação.**
+Etapa 0 da [sequência de projeto](sequencia-de-projeto.md). Status: **revisado; P1, P2, P3, P8 e P10 aprovados e aplicados à especificação.** Os componentes seguem a [revisão de disponibilidade](selecao-de-componentes.md).
 
 Este documento calcula, para o pior caso, a corrente e a potência de cada trilho, de cada pré-regulador e da entrada de 24 V. Também calcula a dissipação de cada regulador, em operação normal e em curto. A especificação normativa está no [`CLAUDE.md`](../CLAUDE.md). Divergências entre a especificação e o resultado dos cálculos estão na [seção 8](#8-pendências-e-propostas-de-mudança) e só viram especificação depois de aprovadas.
 
@@ -42,12 +42,12 @@ Este documento calcula, para o pior caso, a corrente e a potência de cada trilh
 | **Subtotal** | | **133,5** | |
 | **Projeto (+10 %)** | | **150** | |
 
-### 2.2 +5 V do aluno (U8 → U9 eFuse)
+### 2.2 +5 V do aluno (U8 → U9 limitador)
 
 | Carga | Corrente (mA) | Observação |
 |---|---:|---|
 | Circuito do aluno | 500 | Especificação |
-| **Pior caso (limite do eFuse)** | **600** | U8 é dimensionado para o limite |
+| **Pior caso (limite do U9)** | **600** | U8 é dimensionado para o limite |
 
 ### 2.3 +12 V e −12 V (U6 LT3045 / U7 LT3094)
 
@@ -95,11 +95,13 @@ Tensão do rastreador no pior caso: 15 V + 3,5 V = **18,5 V**.
 | U4 buck | +6 V | 600 + 150 = **750** | 4,50 | 88 % (c) | 5,11 | 0,61 |
 | U5 rastreador | 18,5 V | **205** | 3,79 | 90 % (c) | 4,21 | 0,42 |
 
+Os quatro conversores são TPS54360, que não é síncrono. As eficiências estimadas já cobrem a perda no diodo de roda livre (≈ 0,1–0,4 W por conversor (c)). Também cobrem os indutores dos filtros π e o choque de modo comum, que somam menos de 0,2 W.
+
 Verificação do inversor U3, com Vin mínimo de 21,6 V:
 
 - Corrente média no indutor: I_L = I_out · (Vin + |Vout|) / Vin = 0,61 · 37,1 / 21,6 ≈ **1,05 A**.
 - Pico, com ripple de 40 %: ≈ **1,26 A**.
-- Tensão na chave: Vin + |Vout| = 26,4 + 15,5 = **41,9 V** com Vin máximo (o máximo absoluto do LMR36015 é 60 V). O caso do surto está em P10.
+- Tensão na chave: Vin + |Vout| = 26,4 + 15,5 = **41,9 V** com Vin máximo (o TPS54360 opera até 60 V, com máximo absoluto de 65 V). O caso do surto está em P10.
 
 ---
 
@@ -124,7 +126,7 @@ Caso de pior soma: gerador sobre o −15,5 V.
 
 O adaptador de 36 W fica com 76 % de carga no pior caso normal e 85 % com o gerador em curto. **OK.**
 
-O PTC original (MF-R150) não servia (P1). O novo, MF-RX250, tem Ihold de 2,5 A a 23 °C, ≈ 1,95 A a 50 °C (c): margem de 37 % sobre 1,42 A.
+O PTC original (MF-R150) não servia (P1). O novo, RXEF250 (ou o substituto MF-RX250), tem Ihold de 2,5 A a 23 °C e ≈ 2 A a 50 °C (c): margem de ≈ 37 % sobre 1,42 A.
 
 ---
 
@@ -134,8 +136,8 @@ O PTC original (MF-R150) não servia (P1). O novo, MF-RX250, tem Ihold de 2,5 A 
 |---|---|---:|---:|---:|---:|---:|---|
 | U6 | LT3045 (DFN-10) | 3,5 | 0,40 | 1,40 | 34 (c) | 98 °C | OK com cobre térmico |
 | U7 | LT3094 (DFN-10) | 3,5 | 0,40 | 1,40 | 34 (c) | 98 °C | OK com cobre térmico |
-| U8 | AP7361C-50 (SOT-89) | 1,0 | 0,60 | 0,60 | 80 (c) | 98 °C | OK com cobre térmico |
-| U10 | AP2112K-3.3 (SOT-23-5) | 2,7 | 0,15 | 0,41 | 250 (c) | **152 °C** | **Reprovado** (ver P2) |
+| U8 | LDL1117S50R (SOT-223) | 1,0 | 0,60 | 0,60 | 60 (c) | 86 °C | OK com cobre térmico |
+| U10 | LDL1117S33R (SOT-223) | 2,7 | 0,15 | 0,41 | 60 (c) | 75 °C | OK (P2; o AP2112K em SOT-23-5 dava 152 °C) |
 | U11 | LM317 (TO-220 + HS1) | 2,8 | 0,205 | 0,57 | 30 com HS1 (c) | 67 °C | OK |
 | U21 | OPA552 (DDPAK-7) | 15,5 | 0,20 + Iq | 3,32 | precisa ≤ 23 | — | **Crítico** (ver P6) |
 
@@ -153,7 +155,7 @@ A especificação pede curto de qualquer trilho ao GND **por tempo indeterminado
 |---|---|---:|---|---|
 | +12 V → GND | U6 LT3045 | 15,5 × 0,40 = **6,2** | ILIM + desligamento térmico em ciclos | **Inadequado para curto indefinido** (ver P4) |
 | −12 V → GND | U7 LT3094 | **6,2** | idem | **Inadequado** (ver P4) |
-| +5 V → GND | U9 TPS2596 | 5 × 0,6 = **3,0** (até o desligamento) | Limite + desligamento térmico com auto-retry | OK, se usar a variante com **auto-retry** |
+| +5 V → GND | U9 TPS2553 | 5 × 0,6 = **3,0** (até o desligamento) | Limite + desligamento térmico com religamento automático | OK; não usar a versão -1, que trava desligada |
 | V_aj → GND | U11 LM317 | ≈ **0,6** | Limitação de 200 mA + rastreador | OK **só se** o rastreador seguir a saída do LM317 (ver P5) |
 | OUT-PWR → GND | U21 OPA552 | 15,5 × ≈ 0,38 = **5,9** (c) | Limite interno + desligamento térmico | **Crítico** (ver P6) |
 | OUT (50 Ω) → GND | Resistor de 50 Ω | até 13² / 50 = **3,4** | Nenhum | **Reprovado** se o resistor for comum (ver P7) |
@@ -185,8 +187,8 @@ Cerca de 15 W vão para os circuitos do aluno. Distribuídos numa placa de 300 �
 
 | # | Item | Problema | Decisão / proposta | Situação | Afeta |
 |---|---|---|---|---|---|
-| P1 | PTC de entrada F1 | O MF-R150 tinha Ihold de 1,5 A a 23 °C, ≈ 1,17 A a 50 °C (c), abaixo de 1,27–1,42 A: desarmaria em operação normal. O Vmax de 30 V também ficava abaixo do surto de ensaio de 36 V | Bourns **MF-RX250**: 60 V, Ihold 2,5 A (≈ 1,95 A a 50 °C (c)) | **Aprovado** | §4.1, BOM, etapa 1 |
-| P2 | LDO +3,3 V U10 | 0,41 W em SOT-23-5 dá TJ ≈ 152 °C | Trocar por LDO em SOT-89/SOT-223; o AP7361C-33E unifica com o U8 | Pendente | BOM, etapa 3 |
+| P1 | PTC de entrada F1 | O MF-R150 tinha Ihold de 1,5 A a 23 °C, ≈ 1,17 A a 50 °C (c), abaixo de 1,27–1,42 A: desarmaria em operação normal. O Vmax de 30 V também ficava abaixo do surto de ensaio de 36 V | PTC de 2,5 A e ≥ 60 V (≈ 2 A a 50 °C (c)): Bourns MF-RX250, depois trocado pelo Littelfuse **RXEF250**, mais fácil de comprar ([seleção de componentes](selecao-de-componentes.md)) | **Aprovado** | §4.1, BOM, etapa 1 |
+| P2 | LDO +3,3 V U10 | 0,41 W em SOT-23-5 dá TJ ≈ 152 °C | **LDL1117S33R** em SOT-223 (TJ ≈ 75 °C), da mesma família do U8. O AP7361C foi descartado porque aceita no máximo 6 V de entrada | **Aprovado** | BOM, etapa 3 |
 | P3 | ILIM de ±12 V | 341 mA necessários contra 350 mA de ILIM, sem contar a tolerância do ILIM | ILIM nominal de **400 mA**. O LDO passa a dissipar 1,4 W em operação normal e 6,2 W em curto | **Aprovado** | §4.2, etapa 3 |
 | P4 | Curto nos ±12 V | 6,2 W no LDO, com o desligamento térmico ciclando indefinidamente | Hiccup em hardware: PGOOD baixo desliga os dois LDOs (EN comum, preservando o sequenciamento) por ≈ 1 s e religa. A dissipação média cai para < 0,5 W. Não depender do firmware | Pendente | Etapa 3 |
 | P5 | Rastreador da V_aj | Folga de 2,5 V < dropout do LM317 a 200 mA (≈ 2 V (c)) + shunt (0,1 V) + sensor do limitador (0,6 V) | Folga de 3,5 V. O rastreador deve seguir a **saída** do LM317, não o setpoint. Lembrete: o LM317 só chega a 0 V com o ADJ referenciado abaixo do GND (−12 V) | Pendente | §4.2, etapa 4 |
@@ -201,5 +203,5 @@ Cerca de 15 W vão para os circuitos do aluno. Distribuídos numa placa de 300 �
 ## 9. Conclusão
 
 - O pior caso de entrada é **27,5 W / 1,27 A** a 21,6 V; com o gerador em curto, **30,7 W / 1,42 A**. Os dois cabem no adaptador de 36 W.
-- Os pré-reguladores U2 e U3 trabalham com 610 mA, U4 com 750 mA e U5 com 205 mA, todos dentro da família escolhida.
-- P1, P3, P8 e P10 estão aprovados e aplicados ao `CLAUDE.md`, à BOM e à sequência de projeto. P2, P4–P7 e P9 ficam para as etapas indicadas.
+- Os pré-reguladores U2 e U3 trabalham com 610 mA, U4 com 750 mA e U5 com 205 mA, todos dentro dos 3,5 A do TPS54360.
+- P1, P2, P3, P8 e P10 estão aprovados e aplicados ao `CLAUDE.md`, à BOM e à sequência de projeto. P4–P7 e P9 ficam para as etapas indicadas.
