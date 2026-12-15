@@ -218,7 +218,7 @@ Na resistência da blindagem (≈ 0,1 Ω (c)), esses pulsos aparecem na tela com
 
 ## 9. Regras para o floorplan e o layout
 
-Estas regras entram no floorplan preliminar (próximo item da etapa 0) e no layout (etapa 11):
+Estas regras foram aplicadas no [floorplan preliminar](floorplan-preliminar.md), que confere as distâncias, e valem para o layout (etapa 11):
 
 1. **Zona chaveada** num canto, oposto à matriz e ao DDS. Indutores, diodos de roda livre e capacitores de entrada ficam a ≥ 50 mm (c) da matriz e do gerador.
 2. **Laço quente mínimo** em cada conversor: capacitor de entrada cerâmico, VIN/SW do CI e diodo de roda livre no mesmo lado da placa, com retorno direto ao plano L2.
@@ -265,4 +265,4 @@ O piso de ruído de osciloscópios de entrada, na escala mais sensível e com BW
 
 - Com a cadeia proposta, os ±12 V fecham em **≈ 160 µVpp** estimados sem o acoplamento irradiado, contra 1.000 µVpp. Ainda sobram 200 µVpp de margem e 300 µVpp alocados aos picos, que dependem do layout.
 - O +5 V e a V_aj ficam folgados, desde que o LM317 tenha C_ADJ (R4).
-- O que decide o resultado em bancada é o layout (seção 9) e o modo comum (seção 8), não a escolha do LDO. Por isso as regras da seção 9 entram no floorplan, o próximo item da etapa 0.
+- O que decide o resultado em bancada é o layout (seção 9) e o modo comum (seção 8), não a escolha do LDO. Por isso as regras da seção 9 entram no [floorplan preliminar](floorplan-preliminar.md).

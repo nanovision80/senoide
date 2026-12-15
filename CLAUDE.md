@@ -58,10 +58,12 @@ senoide/
 ├── assets/logo/               ← logo (senoide-logo.svg) e ícone (senoide-icon.svg)
 ├── bom/                       ← senoide-bom-estimada.xlsx (gerado)
 ├── tools/gerar_bom.py         ← gerador da BOM (fonte da verdade dos itens/preços)
+├── tools/gerar_floorplan.py   ← gerador do floorplan (fonte da verdade da geometria das zonas)
 ├── hardware/
 │   ├── sequencia-de-projeto.md← sequência detalhada, checklists e critérios de aceite
 │   ├── orcamento-de-potencia.md, orcamento-de-ruido.md ← orçamentos da etapa 0
 │   ├── planejamento-de-frequencias.md ← chaveamento, sincronismo, fases e harmônicas
+│   ├── floorplan-preliminar.md (+ .svg) ← zonas da placa, distâncias, tampa e fixação
 │   ├── selecao-de-componentes.md ← política de compra e revisão de disponibilidade
 │   ├── placa-base/            ← projeto KiCad da placa principal (a criar na etapa 11)
 │   ├── portadores/            ← projeto KiCad dos portadores de componentes
@@ -224,7 +226,7 @@ As falhas são acionadas por chaves DIP **sob a tampa de acrílico**, que só ab
 ### 5.2 Mecânica
 
 - Moldura de alumínio anodizado, pés de borracha.
-- Tampa de acrílico de 3 mm sobre a área chaveada e as DIPs de falha.
+- Tampa de acrílico de 3 mm, numa só peça, sobre a área chaveada, os pontos quentes (LDOs, LM317, OPA552) e as DIPs de falha, com faixa opaca sobre as DIPs ([floorplan](hardware/floorplan-preliminar.md#8-térmica-e-tampa)).
 - Organizador com espuma recortada para o kit de portadores e cabos.
 
 ### 5.3 Firmware (RP2040)
@@ -369,8 +371,8 @@ Resumo (gerado pela planilha):
 |---|---|
 | Versão | v0.1.0, especificação inicial |
 | Etapa | 0, Requisitos e arquitetura |
-| Concluído | Especificação, BOM estimada, sequência de projeto, estrutura de documentação, website, modelos de PA/GL, PA-01/GL-01, orçamento de potência, revisão de disponibilidade dos componentes, orçamento de ruído, planejamento de frequências |
-| Próximo | Etapa 0: floorplan preliminar e stackup; depois, etapa 1 (esquemático de entrada) |
+| Concluído | Especificação, BOM estimada, sequência de projeto, estrutura de documentação, website, modelos de PA/GL, PA-01/GL-01, orçamento de potência, revisão de disponibilidade dos componentes, orçamento de ruído, planejamento de frequências, floorplan preliminar (proposto; FP1 e FP2 aguardam aprovação) |
+| Próximo | Etapa 0: stackup de 4 camadas; depois, etapa 1 (esquemático de entrada) |
 
 ---
 
@@ -379,5 +381,6 @@ Resumo (gerado pela planilha):
 - **Novo plano de aula**: copie `planos-de-aula/_modelo-plano-de-aula.md` para `PA-NN-....md` e atualize o índice em `planos-de-aula/README.md`.
 - **Novo guia**: copie `guias-de-laboratorio/_modelo-guia-de-laboratorio.md` para `GL-NN-....md` e atualize o índice em `guias-de-laboratorio/README.md`.
 - **Mudou a BOM?** Edite `tools/gerar_bom.py`, rode-o e atualize o resumo da seção 7 com os novos totais da aba Resumo.
+- **Mudou o floorplan?** Edite `tools/gerar_floorplan.py`, rode-o e atualize as seções 2, 3 e 11 de `hardware/floorplan-preliminar.md` com as áreas e distâncias que ele imprime.
 - **Website**: HTML/CSS puros em `website/`, sem build. Mantenha-o portátil: caminhos relativos entre as páginas e nenhuma dependência de um serviço de hospedagem específico.
 - **Visualizar o site localmente**: `python3 -m http.server -d website 8000`.

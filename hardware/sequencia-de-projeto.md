@@ -29,7 +29,7 @@ Este documento detalha **em que ordem** cada subsistema é projetado, **por quê
 - [x] Revisão de disponibilidade dos componentes (AliExpress/LCSC), com recomendável e substituto na BOM: [`selecao-de-componentes.md`](selecao-de-componentes.md).
 - [x] Orçamento de ruído: ripple admissível em cada ponto da cadeia (pré-reg. → filtro π → LDO): [`orcamento-de-ruido.md`](orcamento-de-ruido.md).
 - [x] Planejamento de frequências: chaveamento em 400 kHz, relógio de sincronismo, fases e harmônicas versus filtro de reconstrução: [`planejamento-de-frequencias.md`](planejamento-de-frequencias.md).
-- [ ] Floorplan preliminar: zona chaveada × zona analógica × matriz, com as regras da seção 9 do orçamento de ruído.
+- [x] Floorplan preliminar: zona chaveada × zona analógica × matriz, com as regras da seção 9 do orçamento de ruído: [`floorplan-preliminar.md`](floorplan-preliminar.md) (FP1 e FP2 aguardam aprovação).
 - [ ] Definição do stackup de 4 camadas com o fabricante (impedância de 50 Ω).
 
 **Porta de aceite:** documentos de orçamento revisados; floorplan aprovado.
@@ -44,6 +44,7 @@ Componentes: J1, F1 (PTC RXEF250, 2,5 A / ≥ 60 V), D1 (SMBJ24A), L9 (choque de
 - [ ] Definir a forma do surto de 36 V do ensaio. Um surto longo faz a TVS conduzir até o PTC desarmar; verificar a energia na TVS e o tempo de desarme do PTC.
 - [ ] Simular a inversão de polaridade e a conexão "a quente" do adaptador.
 - [ ] Choque de modo comum L9 (≥ 1 mH, ≥ 2 A) junto ao J1: verificar a queda DC e a ressonância com os capacitores de entrada.
+- [ ] Avaliar SW1 comandando um interruptor de carga ou os EN dos conversores, em vez de interromper 1,42 A, para levá-lo à IHM (floorplan, FP4).
 
 **Porta de aceite:** inversão de polaridade e surto de 36 V sem dano, em simulação e em bancada.
 
@@ -118,6 +119,7 @@ Componentes: J7–J10, TP1–TP40, TPG1–TPG20, D2–D11, U23, U24 (referência
 - [ ] Cada TP com um TPG a ≤ 5 mm.
 - [ ] Roteamento dos BNCs por jumpers com o mínimo de comprimento de trilha.
 - [ ] Calibrador: 1 kHz por PWM, buffer alimentado pela referência U24 (2,5 V, 0,1 %) e divisor de 0,1 % para 1,000 Vpp; incluir a resistência de saída do buffer no erro.
+- [ ] Posições do floorplan: CH1–CH4 na borda direita, com os soquetes CH junto à coluna J; calibrador junto ao RP2040, com o CAL na frente da IHM; distribuição dos TPs da seção 7 do floorplan.
 
 **Porta de aceite:** calibrador em 1,000 Vpp ±0,5 %; ESD de ±8 kV em contato sem falha.
 
@@ -125,7 +127,9 @@ Componentes: J7–J10, TP1–TP40, TPG1–TPG20, D2–D11, U23, U24 (referência
 
 - [ ] Grade de 10 × 7 nós, 4 soquetes por nó, passo de 19,05 mm.
 - [ ] Trilhos de borda com cores normatizadas; trilhas largas para os retornos de GND.
-- [ ] Serigrafia de coordenadas (A1…J7).
+- [ ] Serigrafia de coordenadas (A1…J7), com o A1 no fundo à esquerda.
+- [ ] Trilhos do floorplan (FP5): +12 V, +5 V e V_aj no fundo; GND e −12 V na frente; trilho interno a um passo (19,05 mm) da linha de borda; +5 V e −12 V defasados de meio passo; nenhum soquete a menos de 50 mm dos laços quentes; TPs na ponta direita.
+- [ ] Furos de apoio M3 nos cantos das células, com espaçadores até a base (FP7).
 
 **Porta de aceite:** resistência de contato < 10 mΩ; continuidade de 100 % dos nós.
 
@@ -134,6 +138,7 @@ Componentes: J7–J10, TP1–TP40, TPG1–TPG20, D2–D11, U23, U24 (referência
 - [ ] Projetar cada falha para que a assinatura no osciloscópio seja inequívoca.
 - [ ] Garantir que nenhuma combinação de falhas danifique o bloco ou a bancada.
 - [ ] Imprimir o esquema do bloco na serigrafia, ao lado do circuito.
+- [ ] Bloco A recebe o OUT-ISO por cabo, sem ligação fixa ao T1 (floorplan, FP6).
 
 **Porta de aceite:** cada posição de DIP produz a assinatura esperada, documentada no manual do professor.
 
@@ -149,6 +154,7 @@ Componentes: J7–J10, TP1–TP40, TPG1–TPG20, D2–D11, U23, U24 (referência
 
 - [ ] Captura completa no KiCad (hierárquica, uma folha por etapa).
 - [ ] Layout: zona chaveada isolada, microstrip de 50 Ω, via-stitching, cobre térmico.
+- [ ] Tampa do floorplan (FP3): peça única em L sobre a zona chaveada, a fronteira, o estágio de saída e as DIPs; faixa opaca sobre as DIPs; altura ≥ 30 mm; fendas de ventilação. Furos de fixação M3 (FP7).
 - [ ] DRC/ERC limpos; revisão de layout por par; DFM com o fabricante.
 - [ ] Congelar a BOM e atualizar `tools/gerar_bom.py` com os part numbers finais.
 
