@@ -57,25 +57,32 @@
         <li>Use <strong>somente o adaptador de 24 V DC fornecido</strong> (certificado, SELV). A bancada não contém tensão de rede.</li>
         <li>Monte e altere circuitos com a chave <strong>POWER desligada</strong>.</li>
         <li>Conecte o terra da ponta de prova apenas a pontos <strong>GND</strong> (TPG ou trilho preto).</li>
-        <li>Mantenha a tampa de acrílico fechada; ela protege a área de conversão de energia e as chaves de falha.</li>
+        <li>Mantenha a tampa de acrílico fechada; ela protege a área de conversão de energia, as partes quentes e as chaves de falha.</li>
         <li>Capacitores eletrolíticos têm polaridade (marcada no portador). Invertidos, podem aquecer.</li>
         <li>Não apoie objetos metálicos sobre a matriz com a bancada ligada.</li>
       </ul>
 
       <h2 id="visao">2. Conhecendo a bancada</h2>
-<pre>┌──────────────────────────────────────────────────────────────────┐
-│ [24 V] [POWER]  LEDs: +12 -12 +5 V_aj   [TAMPA: conversores]     │
-│ ┌──────────────┐  ┌────────────────────────────────────────────┐ │
-│ │ GERADOR      │  │ +12  o o o o o o o o o o o o   (vermelho)  │ │
-│ │ OLED   (enc) │  │ A1  . . . . . . . . . . . . . . . . . J1   │ │
-│ │ [~] [^] [on] │  │         MATRIZ 10 x 7 nós (2 mm)           │ │
-│ │ OUT  SYNC    │  │ A7  . . . . . . . . . . . . . . . . . J7   │ │
-│ │ PWR  ISO     │  │ GND  o o o o o o o o o o o o   (preto)     │ │
-│ ├──────────────┤  │ -12 (azul)  +5 (laranja)  V_aj (amarelo)   │ │
-│ │ V_aj: V   I  │  └────────────────────────────────────────────┘ │
-│ │ (V)  (I lim) │   BLOCOS A  B  C  D  E   [TAMPA: DIPs]          │
-│ └──────────────┘   CH1 CH2 CH3 CH4 (BNC)       CAL 1 kHz         │
-└──────────────────────────────────────────────────────────────────┘</pre>
+<pre> ┌────────────────────────┬─────────────────────────────────────────────┐
+ │ [TAMPA: conversores]   │  BLOCOS  A      B      C      D      E      │
+ │ [24 V]  [POWER]        │  [TAMPA: DIPs de falha]                     │
+ ├────────────┬────────┬──┴──────────────────────────────────┬──────────┤
+ │ FONTES     │ (V)    │ V_aj ○ ○ ○ ○ ○ ○ ○ ○ ○ ○  amarelo   │ MEDIÇÃO  │
+ │ [TAMPA]    │ (I lim)│ +5    ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ laranja   │          │
+ │            │ LEDs   │ +12  ○ ○ ○ ○ ○ ○ ○ ○ ○ ○  vermelho  │ CH1 ─────┼─[BNC]
+ ├────────────┤OUT-PWR │    A  B  C  D  E  F  G  H  I  J     │          │
+ │ GERADOR    │ ○ ○    │ 1  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·     │          │
+◄┼ OUT        │OUT-ISO │ 2  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·     │ CH2 ─────┼─[BNC]
+ │ [TAMPA]    │ ○ ○ ○  │ 3  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·     │          │
+ ├────────────┤ A CT B │ 4  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·     │ CH3 ─────┼─[BNC]
+◄┼ SYNC       │        │ 5  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·     │          │
+ ├────────────┴────────┤ 6  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·     │ CH4 ─────┼─[BNC]
+ │ OLED     (enc)      │ 7  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·     │          │
+ │ [~] [▲] [on]        │ GND  ○ ○ ○ ○ ○ ○ ○ ○ ○ ○  preto     │          │
+◄┼ USB     CAL 1 kHz   │ −12   ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ azul      │          │
+ └─────────────────────┴─────────────────────────────────────┴──────────┘</pre>
+
+      <p class="sub">Vista de cima, com o aluno embaixo. O gerador e as fontes ficam à esquerda, a matriz no centro, os canais de medição à direita e os blocos de falhas no fundo: o sinal atravessa a bancada da esquerda para a direita, como no esquema. Os LEDs dos trilhos ficam ao lado da ponta esquerda dos trilhos.</p>
 
       <h2 id="primeiros">3. Primeiros passos</h2>
       <ol>
