@@ -59,11 +59,13 @@ senoide/
 ├── bom/                       ← senoide-bom-estimada.xlsx (gerado)
 ├── tools/gerar_bom.py         ← gerador da BOM (fonte da verdade dos itens/preços)
 ├── tools/gerar_floorplan.py   ← gerador do floorplan (fonte da verdade da geometria das zonas)
+├── tools/calcular_stackup.py  ← cálculos do stackup (impedância, corrente, espalhamento térmico)
 ├── hardware/
 │   ├── sequencia-de-projeto.md← sequência detalhada, checklists e critérios de aceite
 │   ├── orcamento-de-potencia.md, orcamento-de-ruido.md ← orçamentos da etapa 0
 │   ├── planejamento-de-frequencias.md ← chaveamento, sincronismo, fases e harmônicas
 │   ├── floorplan-preliminar.md (+ .svg) ← zonas da placa, distâncias, tampa e fixação
+│   ├── stackup.md             ← stackup de 4 camadas, impedância, cobre e pedido
 │   ├── selecao-de-componentes.md ← política de compra e revisão de disponibilidade
 │   ├── placa-base/            ← projeto KiCad da placa principal (a criar na etapa 11)
 │   ├── portadores/            ← projeto KiCad dos portadores de componentes
@@ -215,6 +217,7 @@ As falhas são acionadas por chaves DIP **sob a tampa de acrílico**, que só ab
 |---|---|
 | Dimensões | ≈ 300 × 220 mm |
 | Camadas | 4: L1 sinal / L2 GND contínuo / L3 alimentação / L4 sinal |
+| Stackup | JLC04161H-3313 (JLCPCB): pré-impregnado de 0,1 mm entre L1–L2 e L3–L4, núcleo de 1,265 mm; L3 em GND com ilhas de alimentação ([stackup](hardware/stackup.md)) |
 | Material | FR-4 Tg 170, 1,6 mm; cobre 1 oz externo, 2 oz interno |
 | Acabamento | ENIG |
 | Terra | Plano único, sem divisão AGND/DGND; disciplina por zonas no floorplan |
@@ -371,8 +374,8 @@ Resumo (gerado pela planilha):
 |---|---|
 | Versão | v0.1.0, especificação inicial |
 | Etapa | 0, Requisitos e arquitetura |
-| Concluído | Especificação, BOM estimada, sequência de projeto, estrutura de documentação, website, modelos de PA/GL, PA-01/GL-01, orçamento de potência, revisão de disponibilidade dos componentes, orçamento de ruído, planejamento de frequências, floorplan preliminar (proposto; FP1 e FP2 aguardam aprovação) |
-| Próximo | Etapa 0: stackup de 4 camadas; depois, etapa 1 (esquemático de entrada) |
+| Concluído | Especificação, BOM estimada, sequência de projeto, estrutura de documentação, website, modelos de PA/GL, PA-01/GL-01, orçamento de potência, revisão de disponibilidade dos componentes, orçamento de ruído, planejamento de frequências, floorplan preliminar (proposto; FP1 e FP2 aguardam aprovação), stackup de 4 camadas (proposto; ST1 e ST2 aguardam aprovação) |
+| Próximo | Porta de aceite da etapa 0: aprovar FP1, FP2, ST1 e ST2 e cotar a placa (ST3); depois, tag `v0.2.0` e etapa 1 (esquemático de entrada) |
 
 ---
 
@@ -382,5 +385,6 @@ Resumo (gerado pela planilha):
 - **Novo guia**: copie `guias-de-laboratorio/_modelo-guia-de-laboratorio.md` para `GL-NN-....md` e atualize o índice em `guias-de-laboratorio/README.md`.
 - **Mudou a BOM?** Edite `tools/gerar_bom.py`, rode-o e atualize o resumo da seção 7 com os novos totais da aba Resumo.
 - **Mudou o floorplan?** Edite `tools/gerar_floorplan.py`, rode-o e atualize as seções 2, 3 e 11 de `hardware/floorplan-preliminar.md` com as áreas e distâncias que ele imprime.
+- **Mudou o stackup?** Edite `tools/calcular_stackup.py`, rode-o e atualize as tabelas das seções 3 e 7 de `hardware/stackup.md`.
 - **Website**: HTML/CSS puros em `website/`, sem build. Mantenha-o portátil: caminhos relativos entre as páginas e nenhuma dependência de um serviço de hospedagem específico.
 - **Visualizar o site localmente**: `python3 -m http.server -d website 8000`.

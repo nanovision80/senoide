@@ -247,7 +247,7 @@ Somam ≈ 11 W, todos sob a tampa.
 
 A zona chaveada leva via-stitching na borda (§5.1).
 
-**Impedância controlada.** A microstrip da OUT tem ≤ 30 mm, e as bordas mais rápidas da bancada (SYNC, < 20 ns) cabem em linhas eletricamente curtas. O único sinal que ganha com impedância controlada é o par USB (90 Ω diferencial, full speed). Isso entra na definição do stackup, o próximo item da etapa 0.
+**Impedância controlada.** A microstrip da OUT tem ≤ 30 mm, e as bordas mais rápidas da bancada (SYNC, < 20 ns) cabem em linhas eletricamente curtas. O único sinal que ganha com impedância controlada é o par USB (90 Ω diferencial, full speed). O empilhamento, as larguras e o uso detalhado das camadas estão no [stackup](stackup.md).
 
 ---
 
@@ -277,7 +277,7 @@ Distâncias calculadas por `tools/gerar_floorplan.py`, da borda da zona até a b
 
 | # | Item | Problema | Decisão / proposta | Situação | Afeta |
 |---|---|---|---|---|---|
-| FP1 | Dimensões da placa | 300 × 220 mm não comporta as zonas: ≈ 78.700 mm² contra 57.936 mm² úteis. A matriz 8 × 6 não resolve (seção 2) | **350 × 280 mm**, com a matriz 10 × 7. Custo estimado: PCB ≈ +R$ 100 (+48 % de área) e moldura ≈ +R$ 25, ou ≈ +R$ 125 por bancada (+4,8 %) (c). Confirmar tamanho máximo e preço com o fabricante no item do stackup | Pendente: muda §5.1 | §5.1, BOM, README, site, etapa 11 |
+| FP1 | Dimensões da placa | 300 × 220 mm não comporta as zonas: ≈ 78.700 mm² contra 57.936 mm² úteis. A matriz 8 × 6 não resolve (seção 2) | **350 × 280 mm**, com a matriz 10 × 7. Custo estimado: PCB ≈ +R$ 100 (+48 % de área) e moldura ≈ +R$ 25, ou ≈ +R$ 125 por bancada (+4,8 %) (c). Tamanho confirmado no [stackup](stackup.md): a JLCPCB fabrica até 663 × 593 mm e monta SMT até 460 × 500 mm. Preço a cotar (ST3) | Pendente: muda §5.1 | §5.1, BOM, README, site, etapa 11 |
 | FP2 | Posição da zona chaveada | O §5.1 pede o "canto oposto à matriz e ao DDS". No arranjo proposto, a zona chaveada fica no mesmo lado da cadeia do gerador, embora a 112 mm dela | Trocar por "canto traseiro esquerdo; laços quentes e indutores a ≥ 50 mm de qualquer soquete da matriz e da cadeia do gerador", no §5.1 e na regra 1 do orçamento de ruído | Pendente: muda §5.1 | §5.1, orçamento de ruído |
 | FP3 | Tampa | A tampa transparente deixaria as DIPs à vista. OPA552, LDOs e LM317 passam de 45 °C e também precisam ficar fora do alcance | Tampa única em L sobre a zona chaveada, a fronteira, o estágio de saída e as DIPs; faixa opaca na face interna sobre as DIPs; altura ≥ 30 mm e fendas de ventilação | **Aplicado** (CLAUDE.md §5.2, mecânica) | Etapa 11 |
 | FP4 | Chave POWER | SW1 interrompe até 1,42 A e por isso fica no canto do fundo, longe da mão do aluno | Avaliar SW1 comandando um interruptor de carga (ex.: MOSFET P depois de U1 + Q1) ou os pinos EN dos conversores. Com isso, SW1 pode ir para a IHM | Requisito | Etapa 1 |
@@ -293,4 +293,4 @@ Distâncias calculadas por `tools/gerar_floorplan.py`, da borda da zona até a b
 - **Arranjo.** O gerador e as fontes ficam numa coluna à esquerda, a matriz na frente, a medição na borda direita e os blocos A–E no fundo. O sinal atravessa a bancada da esquerda para a direita, como no esquemático.
 - **Regras de ruído.** Todas as distâncias da regra 1 fecham em ≥ 50 mm até a matriz e o gerador. A medição fica na região mais silenciosa da placa.
 - **Tampa.** Uma só tampa cobre a zona chaveada, todos os pontos quentes e as DIPs, com faixa opaca sobre as DIPs (FP3, aplicado).
-- **Próximo passo.** O stackup de 4 camadas (seção 10) fecha a etapa 0, junto com a aprovação de FP1 e FP2.
+- **Próximo passo.** O [stackup](stackup.md) completou os itens da etapa 0. A porta de aceite espera a aprovação de FP1, FP2, ST1 e ST2.

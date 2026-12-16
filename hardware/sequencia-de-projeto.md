@@ -30,9 +30,9 @@ Este documento detalha **em que ordem** cada subsistema é projetado, **por quê
 - [x] Orçamento de ruído: ripple admissível em cada ponto da cadeia (pré-reg. → filtro π → LDO): [`orcamento-de-ruido.md`](orcamento-de-ruido.md).
 - [x] Planejamento de frequências: chaveamento em 400 kHz, relógio de sincronismo, fases e harmônicas versus filtro de reconstrução: [`planejamento-de-frequencias.md`](planejamento-de-frequencias.md).
 - [x] Floorplan preliminar: zona chaveada × zona analógica × matriz, com as regras da seção 9 do orçamento de ruído: [`floorplan-preliminar.md`](floorplan-preliminar.md) (FP1 e FP2 aguardam aprovação).
-- [ ] Definição do stackup de 4 camadas com o fabricante (impedância de 50 Ω).
+- [x] Definição do stackup de 4 camadas com o fabricante (impedância de 50 Ω): [`stackup.md`](stackup.md) (ST1 e ST2 aguardam aprovação).
 
-**Porta de aceite:** documentos de orçamento revisados; floorplan aprovado.
+**Porta de aceite:** documentos de orçamento revisados; floorplan e stackup aprovados.
 
 ## Etapa 1: Entrada de energia e proteção
 
@@ -70,6 +70,7 @@ Componentes: U6 (LT3045), U7 (LT3094), U8 (LDL1117, +5 V), U9 (TPS2553, limitado
 - [ ] Ajustar ILIM para 400 mA e usar PGOOD para o LED de sobrecarga.
 - [ ] Soft-start comum para ±12 V (sequenciamento simétrico).
 - [ ] Verificar a dissipação (3,5 V × 0,3 A ≈ 1 W por LDO) e a área de cobre térmica.
+- [ ] Vias no pad térmico dos DFN: cobertas na face inferior ou preenchidas e tampadas (stackup, ST4).
 
 **Porta de aceite:** ripple < 1 mVpp (BW 20 MHz); curto contínuo sem dano; ±12 V sobem simultaneamente (±1 ms).
 
@@ -103,6 +104,7 @@ Componentes: U16 (AD9833), X1, filtro elíptico de 7ª ordem, U17 (AD5443), U18 
 - [ ] Controle de amplitude pelo MDAC (0–100 %, 12 bits).
 - [ ] Offset somado antes do estágio de potência (±10 V), com o firmware limitando a soma do módulo do offset com a tensão de pico a 12,5 V.
 - [ ] Estabilidade do OPA552 com carga capacitiva (cabo): resistor de isolação e rede de compensação.
+- [ ] Dissipação do OPA552 (P6): dissipador ou área de cobre, porque o cobre interno mais grosso só ganha ≈ 5 °C (stackup, §7.1); vias no pad térmico conforme a ST4.
 - [ ] Onda quadrada pelo comparador (tempo de subida < 20 ns) e SYNC.
 - [ ] Triangular × filtro elíptico: desviar para um RC simples ou limitar a 200 kHz (F4 do planejamento de frequências).
 - [ ] Quadrada e pulso pelo comparador sobre a triangular; duty de 1 % só até ≈ 100 kHz (F5).
@@ -130,6 +132,8 @@ Componentes: J7–J10, TP1–TP40, TPG1–TPG20, D2–D11, U23, U24 (referência
 - [ ] Serigrafia de coordenadas (A1…J7), com o A1 no fundo à esquerda.
 - [ ] Trilhos do floorplan (FP5): +12 V, +5 V e V_aj no fundo; GND e −12 V na frente; trilho interno a um passo (19,05 mm) da linha de borda; +5 V e −12 V defasados de meio passo; nenhum soquete a menos de 50 mm dos laços quentes; TPs na ponta direita.
 - [ ] Furos de apoio M3 nos cantos das células, com espaçadores até a base (FP7).
+- [ ] Furo dos soquetes press-fit: a tolerância de ±0,05 mm só vale para furos acabados de 0,55 a 2,0 mm (stackup, ST5).
+- [ ] Ligações dos nós em cobre largo na L1 e na L4, em paralelo (stackup, §5).
 
 **Porta de aceite:** resistência de contato < 10 mΩ; continuidade de 100 % dos nós.
 
@@ -153,7 +157,9 @@ Componentes: J7–J10, TP1–TP40, TPG1–TPG20, D2–D11, U23, U24 (referência
 ## Etapa 11: Integração e layout
 
 - [ ] Captura completa no KiCad (hierárquica, uma folha por etapa).
-- [ ] Layout: zona chaveada isolada, microstrip de 50 Ω, via-stitching, cobre térmico.
+- [ ] Stackup JLC04161H-3313 e classes de rede no KiCad; larguras de 50 Ω e de 90 Ω diferencial tiradas da calculadora do fabricante ([stackup](stackup.md), seções 4, 6 e 8).
+- [ ] Layout: zona chaveada isolada, microstrip de 50 Ω, via-stitching, cobre térmico; L3 em GND com ilhas de alimentação e L4 só sobre o GND da L3 (stackup, §5).
+- [ ] Local do número do pedido na serigrafia, longe dos esquemas didáticos (stackup, ST6).
 - [ ] Tampa do floorplan (FP3): peça única em L sobre a zona chaveada, a fronteira, o estágio de saída e as DIPs; faixa opaca sobre as DIPs; altura ≥ 30 mm; fendas de ventilação. Furos de fixação M3 (FP7).
 - [ ] DRC/ERC limpos; revisão de layout por par; DFM com o fabricante.
 - [ ] Congelar a BOM e atualizar `tools/gerar_bom.py` com os part numbers finais.
